@@ -1,0 +1,17 @@
+# Solo per chi usa i Blueprint di Render. La guida nel README usa la creazione manuale.
+services:
+  - type: web
+    name: opsroger-radio
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - { key: DATA_CAP_GB, value: "4" }
+      - { key: IDLE_MINUTES, value: "60" }
+      - { key: HISTORY_MB, value: "60" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: ADMIN_USER, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }

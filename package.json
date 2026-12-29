@@ -1,0 +1,10 @@
+{
+  "name": "opsroger-radio",
+  "version": "1.0.0",
+  "description": "Radio della squadra: premi e parla. Basata su Roger.",
+  "main": "server.js",
+  "license": "MIT",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "pg": "^8.23.1", "ws": "^8.18.0" }
+}
