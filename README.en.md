@@ -1,10 +1,40 @@
+<div align="center">
+
+<img src="immagini/sala-operativa-en.webp" width="100%" alt="OPSROGER Radio with channels on the left, the map in the middle and an operator talking">
+
 # OPSROGER Radio
 
-[Italiano](README.md) · **English**
+**The squad's operations room: radio and tactical map in one window.**
 
-The squad's push-to-talk radio, for phone and PC. It goes with [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK).
+<p>
+<a href="https://github.com/YCong14/OPSROGER-RADIO/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-RADIO?style=flat" alt="Stars"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-RADIO?style=flat" alt="License"></a>
+<a href="https://github.com/YCong14/OPSROGER-RADIO/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-RADIO?style=flat" alt="Last update"></a>
+<img src="https://img.shields.io/badge/Node.js-5fa04e?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL">
+</p>
 
-**Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal.** Unofficial fan project.
+[Italiano](README.md) · **English** · [Setup](#setup) · [Credits](CREDITI.md) · [License](LICENSE)
+
+Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. The map in the middle is [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK). Unofficial fan project for *Blackhawk Rescue Mission 5*.
+
+</div>
+
+## Features
+
+- The OPSROGER-TAK map in the middle: hold **V** (or your own key) to talk, even while using the map
+- Preset channels: Command, Red, Orange, Blue, Green, Yellow, Air and Briefing room, plus any you create
+- One person at a time per channel, so squads never block each other
+- Channel busy? Your message is recorded and sent as soon as it clears
+- Walkie-talkie effect, light radio or clean voice: everyone picks how others sound
+- History and replay, per-person volume, voice activation
+- Accounts created by moderators, in Italian and English
+
+## On the phone
+
+![Sign-in, channels and map on a phone, in Italian](immagini/telefono.webp)
+
+It installs like an app. While you play on a PC, your phone is the walkie-talkie.
 
 ## What changed from Roger
 

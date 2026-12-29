@@ -1,10 +1,26 @@
+<div align="center">
+
+<img src="immagini/sala-operativa.webp" width="100%" alt="OPSROGER Radio con i canali a sinistra, la mappa al centro e un operatore che parla">
+
 # OPSROGER Radio
 
-**Italiano** · [English](README.en.md)
+**La sala operativa della squadra: radio e mappa tattica nella stessa finestra.**
 
-La radio *premi e parla* della squadra, per telefono e PC. Si usa insieme a [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK).
+<p>
+<a href="https://github.com/YCong14/OPSROGER-RADIO/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-RADIO?style=flat" alt="Stelle"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-RADIO?style=flat" alt="Licenza"></a>
+<a href="https://github.com/YCong14/OPSROGER-RADIO/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-RADIO?style=flat" alt="Ultimo aggiornamento"></a>
+<img src="https://img.shields.io/badge/Node.js-5fa04e?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL">
+</p>
 
-**Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal.** Progetto di fan, non ufficiale.
+**Italiano** · [English](README.en.md) · [Installazione](#installazione) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
+
+Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Al centro c’è la mappa [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK). Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
+
+</div>
+
+## Cosa fa
 
 - La mappa OPSROGER-TAK al centro della radio: tenendo premuto **V** (o il tasto scelto) si parla anche mentre si usa la mappa
 - Canali fissi: Comando, Rosso, Arancione, Blu, Verde, Giallo, Aria e Sala briefing, più quelli creati al momento
@@ -14,6 +30,12 @@ La radio *premi e parla* della squadra, per telefono e PC. Si usa insieme a [OPS
 - Tasto per parlare a scelta, valido anche sulla mappa
 - Cronologia e riascolto, volume di ogni persona, attivazione con la voce
 - Account creati dai moderatori, in italiano e inglese
+
+## Sul telefono
+
+![Accesso, canali e mappa sul telefono](immagini/telefono.webp)
+
+Si installa come una app. Mentre si gioca al PC, il telefono fa da walkie-talkie.
 
 ## Cosa è cambiato rispetto a Roger
 
