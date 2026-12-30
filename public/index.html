@@ -304,6 +304,13 @@
     body.hasmap .console { padding: 12px 20px 14px; border-top: 1px solid var(--line); } body.hasmap .pttrow { margin-top: 8px; } body.hasmap #bar { height: 76px; } body.hasmap #txch { font-size: 22px; } body.hasmap .hintrow { margin-top: 7px; } body.hasmap .navrow { padding-top: 8px; }
     body.hasmap .rosterbox { grid-area: people; max-height: 176px; padding: 4px 10px 8px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); } body.hasmap #roster { grid-template-columns: 1fr; } body.hasmap #roster li { min-height: 44px; } body.hasmap #roster .av { width: 32px; height: 32px; }
   }
+  .tg.op { --q: var(--accent); background: color-mix(in srgb, var(--q) 20%, #0a0a0a); color: color-mix(in srgb, var(--q) 78%, #fff); } .tg.op.host { background: linear-gradient(100deg, #b8892b, #ffe08a 55%, #c9982f); color: #1a1303; letter-spacing: .06em; }
+  .av.host, #roster li.talk .av.host { background: linear-gradient(135deg, #b8892b, #ffe08a 55%, #b8892b); color: #1a1303; } .hostname { color: #ffd76a !important; }
+  #rx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 26px; } #rx.hidden { display: none; } #rx span { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--t-amber); color: var(--amber); font-size: 13.5px; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; } #rx span::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--q); flex: none; }
+  #quick { display: flex; gap: 8px; margin-top: 8px; } #quick.hidden { display: none; } #quick button { --q: var(--accent); flex: 1 1 0; min-width: 0; height: 42px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: var(--s2); font-size: 13.5px; font-weight: 600; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; } #quick button:hover { background: var(--s3); } #quick b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } #quick button::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--q); flex: none; }
+  #quick button.on { background: var(--t-green); color: var(--green); box-shadow: inset 0 0 0 2px var(--green); } #quick button.busy { color: var(--amber); } body.touch #quick button { height: 50px; } body.touch #quick kbd { display: none; }
+  .oppick { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px 16px; } .oppick select { width: auto; flex: 1 1 130px; max-width: 220px; height: 36px; font-size: 14px; } .pm-more .oppick { padding-left: 0; padding-top: 10px; } .ad-form .oppick { grid-column: 1 / -1; padding: 0; } .ad-form .oppick select { max-width: none; height: 42px; } .ad-row .oppick { width: 100%; padding: 8px 0 0; } .ad-row:has(.oppick) { flex-wrap: wrap; }
+  @media (max-width: 859px) { #quick button { padding: 0 6px; font-size: 12.5px; gap: 6px; } }
   body:has(#login:not(.hidden))::before { opacity: .045; }
   @media (max-width: 559px) { header .rolebadge { display: none; } }
   @media (max-width: 859px) {
@@ -375,7 +382,7 @@
 <div id="app" class="hidden" data-page="home">
   <header>
     <img class="crest" src="/unidb.webp" alt=""><span class="brand" data-noi18n>OPSROGER Radio</span>
-    <div class="me"><span class="dot" id="conn"></span><span id="meName"></span><span class="rolebadge hidden" id="meRole"></span></div>
+    <div class="me"><span class="dot" id="conn"></span><span id="meName"></span><span class="rolebadge hidden" id="meRole"></span><span id="meOp" class="tg op hidden" data-noi18n></span></div>
     <button class="icb hidden" id="mapBtn" type="button" title="Show or hide the map" aria-pressed="false"><svg class="ic"><use href="#i-map"/></svg><span class="tx">Map</span></button>
     <button class="icb hidden" id="adminBtn" type="button" title="Moderator panel" aria-label="Moderator panel"><svg class="ic"><use href="#i-shield"/></svg><span class="tx">Moderate</span></button>
     <button class="icb" id="histBtn" type="button" title="Message history" aria-label="Message history"><svg class="ic"><use href="#i-clock"/></svg><span class="tx">History</span></button>
@@ -384,17 +391,20 @@
   <div class="strips">
     <div class="updbar hidden" id="updbar"><span id="updtxt"></span><button id="updbtn" type="button">Restart &amp; install</button></div>
     <div class="updbar warn hidden" id="idlebar"><span id="idletxt"></span><button id="idlebtn" type="button">Stay connected</button></div>
+    <div class="updbar warn hidden" id="opnote"><span>You have no role yet: you can use only the briefing room until a moderator gives you one.</span></div>
     <div class="updbar warn hidden" id="sleepbar"><span id="sleeptxt"></span><button id="wakebtn" type="button">Reconnect</button></div>
   </div>
 
   <section class="console" aria-label="Talk">
     <div class="txline"><span id="txch"></span><span id="status" role="status"></span></div>
     <div id="txdesc" class="hidden"></div>
+    <div id="rx" class="hidden" role="status"></div>
     <div class="pttrow">
       <div id="bar" class="off"><canvas id="sig" aria-hidden="true"></canvas><svg class="ic"><use href="#i-mic"/></svg><span id="barMain"></span><span id="barSub"></span><span id="barTime"></span></div>
       <button id="replay" type="button" title="Replay the last message you received"><svg class="ic"><use href="#i-replay"/></svg>Replay</button>
       <button id="deafBtn" type="button" aria-pressed="false"><svg class="ic"><use id="deafIc" href="#i-ear"/></svg><span id="deafTx">Deafen</span></button>
     </div>
+    <div id="quick" class="hidden"></div>
     <div class="outbox hidden" id="outbox"><span id="outtxt"></span><button id="outcancel" type="button">Cancel</button></div>
     <div class="hintrow" id="hintRow"><div id="hint"></div><button id="hintX" type="button" title="Hide this tip" aria-label="Hide this tip"><svg class="ic"><use href="#i-x"/></svg></button></div>
   </section>
@@ -425,6 +435,7 @@
       <button class="ghost" id="pcJoin" type="button">Join</button>
       <button class="ghost" id="pcHist" type="button">History</button>
     </div>
+    <div class="vol hidden" id="pcVolBox"><span class="n">Channel volume</span><input type="range" id="pcVol" min="0" max="200" value="100" aria-label="Channel volume"><span class="v" id="pcVolV">100%</span></div>
     <div class="pc-mode"><span class="tg" id="pcModeTag"></span><span class="note" id="pcModeNote"></span></div>
     <div class="row hidden" id="pcModeCtl">
       <select id="pcMode" aria-label="How all channels work" title="Moderators can change how every channel works">
@@ -619,6 +630,7 @@
       <div class="grp hidden" id="keyBox">
         <h3>Talk key</h3>
         <div class="krow"><span class="lbl">Hold it to talk<small>Works on the map too</small></span><kbd id="kWeb">V</kbd><button class="mini" id="kWebSet" type="button">Change</button><button class="mini" id="kWebDef" type="button">Use V</button></div>
+        <div id="qkRows"></div>
         <p class="note">While the map has the focus, a key also used by the map does both things. Letters, numbers and F keys are the safest.</p>
       </div>
       <div id="desktopCtl" class="hidden">
@@ -701,8 +713,19 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-4';
-  const SQUAD = { COMANDO: '#d4af5a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a' };
+  const PAGE_VER = 'opsr-5';
+  const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a' };
+  // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
+  const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member']], OP_LABEL = Object.fromEntries(OPS), NEEDS_SQUAD = ['capo', 'jtac', 'membro'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
+  let myOp = { role: '', squad: '' }, rights = null, otherRight = 0, autoCh = [];
+  const right = (n) => (!rights ? 2 : Object.hasOwn(rights, n) ? rights[n] : otherRight);      // 0 = non entra, 1 = ascolta, 2 = parla
+  const opText = (o) => (o && o.role ? tr(OP_LABEL[o.role]) + (o.squad ? ' ' + tr(o.squad) : '') : '');
+  const opColor = (o) => (o.role === 'host' ? '#ffd24a' : o.squad ? SQUAD[o.squad] : o.role === 'pilota' ? SQUAD.ARIA : SQUAD.COMANDO);
+  function opTag(o) { const t = el('span', 'tg op' + (o.role === 'host' ? ' host' : ''), opText(o)); t.dataset.noi18n = ''; t.style.setProperty('--q', opColor(o)); return t; }
+  // Tasti rapidi: si parla su un altro canale senza cambiare il proprio.
+  const QUICK = [['COMANDO', 'KeyB', 'B'], ['CAPISQUADRA', 'KeyN', 'N'], ['ARIA', 'KeyH', 'H'], [ALLCALL, 'KeyG', 'G']];
+  const quickKey = (n) => cfg.qk[n] || (([, c, k]) => ({ c, k }))(QUICK.find((q) => q[0] === n));
+  const quickNow = () => (rights && me ? QUICK.map((q) => q[0]).filter((n) => right(n) === 2 && joined.has(n)) : []);
   const $ = (id) => document.getElementById(id);
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -804,6 +827,7 @@
     volKey: false,                       // Android app: volume-down talks
     vox: { on: false, thr: 40, hang: 1.2 },
     fx: 'walkie',                        // come suona la voce degli altri: 'clean' pulita, 'light' radio leggera (quella di Roger), 'walkie'
+    qk: {},                              // tasti rapidi cambiati da chi usa la radio: canale -> { c, k }
     key: 'KeyV', keyName: 'V',           // il tasto per parlare nel browser, anche quando si sta usando la mappa
   };
   const saved = store.get('cfg2', {});
@@ -1018,13 +1042,20 @@
   // causing a gap. The cushion starts at 0.18 s. If a gap does happen in the middle of someone speaking, the cushion grows (up to 0.9 s),
   // so the same bump never cuts the audio twice; between messages it shrinks back slowly. This is for the listener's connection as a
   // whole, not per speaker.
+  // Volume di ogni canale. Durante una chiamata generale gli altri canali si abbassano, cosi' si capisce.
+  const chVols = store.get('chvols', {});
+  function chanLevel(id) {
+    const c = chState.find((x) => x.id === id); if (!c) return 1; const g = c.name !== ALLCALL && chState.find((x) => x.name === ALLCALL);
+    return (chVols[c.name] != null ? chVols[c.name] : 1) * (g && joined.has(ALLCALL) && talkersOf(g).some((t) => me && t !== me.id) ? .3 : 1);
+  }
   const jbuf = { base: 0.18, lead: 0.18, max: 0.9 };
   function schedule(key, floats, spkId, rate) {
     const ab = ctx.createBuffer(1, floats.length, rate || RATE);
     ab.getChannelData(0).set(floats);
     const s = ctx.createBufferSource(); s.buffer = ab;
     const who = idName.get(spkId);
-    s.connect(who ? spkGain(who) : playBus);
+    const out = who ? spkGain(who) : playBus, k = chanLevel(+key.split(':')[0]);
+    if (k === 1) s.connect(out); else { const g = ctx.createGain(); g.gain.value = k; s.connect(g); g.connect(out); }
     const now = ctx.currentTime;
     let t = nextT.get(key) || 0;
     if (t < now + 0.002) {                                      // the queue has run dry (or this is the first piece)
@@ -1281,7 +1312,6 @@
         $('conn').classList.add('on');
         send({ type: 'caps', opus: opusCaps });                           // tell the server what this device can do, before joining anything
         if (selfDeaf) send({ type: 'deaf', on: true });                  // (still deafened after a reconnect)
-        joined.forEach((c) => send({ type: 'join', ch: c }));
         maxTalk = m.maxTalkMs || 60000; setBusy(null);
         if (!$('login').classList.contains('hidden')) {
           $('login').classList.add('hidden'); $('app').classList.remove('hidden'); if (mapUrl) showMap(store.get('map', isWide()));
@@ -1292,6 +1322,19 @@
         else if (m.code === 'callsign_taken') showLogin(`The callsign "${m.name}" is in use right now. Pick another.`, true);
       } else if (m.type === 'kicked_app') {
         showLogin(KICK_TEXT[m.reason] || 'You were signed out.' + (m.by ? ` (by ${m.by})` : ''));
+      } else if (m.type === 'op') {                                       // il ruolo di gioco e i canali che gli spettano (all'ingresso e quando cambia)
+        const was = JSON.stringify(myOp), first = !rights || !m.by; myOp = m.op; rights = m.rights; otherRight = m.other; autoCh = m.auto;
+        const extra = m.by ? [...joined].filter((n) => !Object.hasOwn(rights, n) && otherRight || n === 'SALA BRIEFING') : [...joined].filter((n) => right(n) > 0);
+        joined = new Set([...autoCh, ...extra]); extra.forEach((n) => { if (!autoCh.includes(n)) send({ type: 'join', ch: n }); });
+        if (!joined.has(tx) || right(tx) < 2 || (m.by && was !== JSON.stringify(myOp))) tx = autoCh[0] || '';
+        if (m.by && was !== JSON.stringify(myOp)) { order = [...autoCh]; store.set('order2', order); }
+        if (ptt !== 'idle' && right(airCh()) < 2) pttUp();
+        store.set('joined2', [...joined]); store.set('tx2', tx); tellMap();
+        if (!first && was !== JSON.stringify(myOp)) toast(myOp.role ? `${m.by} gave you a role: ${opText(myOp)}.` : `${m.by} removed your role.`, 'info');
+        renderQuickKeys(); render();
+      } else if (m.type === 'join_denied' && (m.reason === 'role' || m.reason === 'create')) {
+        joined.delete(m.ch); if (tx === m.ch) tx = autoCh[0] || ''; store.set('joined2', [...joined]); store.set('tx2', tx);
+        if (m.reason === 'role') toast(`Your role can't join ${m.ch}.`); render();      // (un canale creato da un moderatore che nel frattempo si e' chiuso: niente avviso)
       } else if (m.type === 'kicked' || m.type === 'join_denied') {
         joined.delete(m.ch); if (tx === m.ch) tx = [...joined][0] || '';
         store.set('joined2', [...joined]); store.set('tx2', tx);
@@ -1357,14 +1400,14 @@
         else if (ptt === 'pending') {
           ptt = 'live'; alertSnd('clear');
           txStart(m.codec); queue.forEach((b) => txFrame(b)); queue = [];       // (m.codec = the voice format the server settled on for this message)
-        } else if (ptt === 'rec' && held && m.ch === tx) {         // still holding the key: go on air with what we recorded
+        } else if (ptt === 'rec' && held && m.ch === airCh()) {         // still holding the key: go on air with what we recorded
           ptt = 'live'; alertSnd('clear');
           txStart(m.codec); queue.forEach((b) => txFrame(b)); queue = [];
         } else send({ type: 'ptt_end' });                     // nobody wants the floor any more
         render();
       } else if (m.type === 'denied') {
         if (outbox && outbox.state === 'req') { outbox.state = 'wait'; send({ type: 'ptt_wait', ch: outbox.ch }); }        // someone got there first: get in line
-        else if (ptt === 'pending') { if (held && cfg.busyMode !== 'warn') { ptt = 'rec'; alertSnd('busy'); send({ type: 'ptt_wait', ch: tx }); } else { ptt = 'idle'; held = false; queue = []; alertSnd('busy'); } }
+        else if (ptt === 'pending') { if (held && cfg.busyMode !== 'warn') { ptt = 'rec'; alertSnd('busy'); send({ type: 'ptt_wait', ch: airCh() }); } else { ptt = 'idle'; held = false; queue = []; alertSnd('busy'); } }
         render();
       } else if (m.type === 'timeout') {
         txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null; alertSnd('busy'); render();
@@ -1427,10 +1470,10 @@
       if (!c || !talkersOf(c).includes(sid)) nextT.delete(key);
     }
     chState = list;
-    const mine = list.find((c) => c.name === tx);
+    const mine = list.find((c) => c.name === airCh());
     if (ptt === 'live' && mine && !talkersOf(mine).includes(mineId)) { txAbort(); ptt = 'idle'; }
     // Still holding the button while the channel was busy, and it's clear now: go on air.
-    if (ptt === 'rec' && held && mine && !busyIn(mine)) { ptt = 'pending'; send({ type: 'ptt_start', ch: tx }); }
+    if (ptt === 'rec' && held && mine && !busyIn(mine)) { ptt = 'pending'; send({ type: 'ptt_start', ch: airCh() }); }
     tryOutbox();
     render();
   }
@@ -1468,19 +1511,23 @@
   // ---------- push to talk ----------
   function txChan() { return chState.find((c) => c.name === tx); }
 
-  function pttDown() {
+  let airName = null;                                              // il canale su cui si sta parlando, se non e' quello scelto
+  const airCh = () => airName || tx;
+
+  function pttDown(on) {
     if (sleeping) { wakeUp(); return; }                              // asleep: the talk key wakes OPSROGER Radio up
-    if (txEnding) { pendingDown = true; return; }                   // the last message is still being finished off (a few milliseconds): start right after
-    if (ptt !== 'idle' || !me || !joined.has(tx) || !ctx) return;
-    if (myRestr(tx).mute) { alertSnd('busy'); return; }                // muted by a moderator on this channel (the server refuses anyway)
+    if (txEnding) { pendingDown = { on }; return; }                   // the last message is still being finished off (a few milliseconds): start right after
+    if (ptt !== 'idle' || !me || !ctx) return;
+    airName = on || null; if (!joined.has(airCh())) return;
+    if (right(airCh()) < 2 || myRestr(airCh()).mute) { alertSnd('busy'); return; }                // muted by a moderator on this channel (the server refuses anyway)
     if (outbox) { alertSnd('busy'); return; }      // your earlier message is still queued or being sent: never replace it (it would be lost)
     if (ctx.state !== 'running') ctx.resume();
-    const ch = txChan();
+    const ch = chState.find((c) => c.name === airCh());
     const busy = busyIn(ch);
     if (busy) { alertSnd('busy'); if (cfg.busyMode === 'warn') return; }     // two warning beeps, once per attempt
     held = true; queue = [];
-    if (busy) { ptt = 'rec'; send({ type: 'ptt_wait', ch: tx }); render(); return; }   // busy: record, get in line, send when it's our turn
-    ptt = 'pending'; send({ type: 'ptt_start', ch: tx }); render();
+    if (busy) { ptt = 'rec'; send({ type: 'ptt_wait', ch: airCh() }); render(); return; }   // busy: record, get in line, send when it's our turn
+    ptt = 'pending'; send({ type: 'ptt_start', ch: airCh() }); render();
   }
 
   function pttUp() {
@@ -1489,30 +1536,53 @@
     const prev = ptt; ptt = 'idle'; held = false; voxActive = false;
     if (prev === 'live') {
       txEnding = true; alertSnd('outgoingEnd'); queue = [];
-      txEnd().then(() => { send({ type: 'ptt_end' }); txEnding = false; if (pendingDown) { pendingDown = false; pttDown(); } });   // finish compressing, send the tail, THEN end
+      txEnd().then(() => { send({ type: 'ptt_end' }); txEnding = false; if (pendingDown) { const p = pendingDown; pendingDown = false; pttDown(p.on); } });   // finish compressing, send the tail, THEN end
     }
     else if (queue.length >= MIN_MSG_FRAMES) {
       // Released while busy (or before the grant arrived): keep what was said and send it as soon as we can.
-      outbox = { ch: tx, frames: queue, state: prev === 'pending' ? 'req' : 'wait' };
+      outbox = { ch: airCh(), frames: queue, state: prev === 'pending' ? 'req' : 'wait' };
       queue = [];
       if (prev === 'rec') { alertSnd('queued'); tryOutbox(); }
-    } else { if (prev === 'pending') send({ type: 'ptt_end' }); if (prev === 'rec') send({ type: 'ptt_unwait', ch: tx }); queue = []; }
+    } else { if (prev === 'pending') send({ type: 'ptt_end' }); if (prev === 'rec') send({ type: 'ptt_unwait', ch: airCh() }); queue = []; }
     render();
   }
-  const toggleTalk = () => (ptt === 'idle' ? pttDown() : pttUp());
+  const toggleTalk = (on) => (ptt === 'idle' ? pttDown(on) : pttUp());
 
   const bar = $('bar');                   // status bar: talking is done with keys (desktop hotkeys, or Space in a browser)
   const anySheetOpen = () => ['settings', 'histModal', 'askModal', 'credModal'].some((id) => !$(id).classList.contains('hidden'));
   // After a mouse click on a button, give the keyboard back, so holding Space talks instead of pressing that button again.
   document.addEventListener('click', (e) => { const a = document.activeElement; if (e.detail > 0 && a && a.tagName === 'BUTTON') a.blur(); });
+  // Un tasto premuto o lasciato, qui o sulla mappa: quello per parlare oppure uno dei tasti rapidi.
+  let heldKey = '';
+  const keyChan = (code) => (code === cfg.key ? '' : quickNow().find((n) => quickKey(n).c === code));       // undefined = non e' un tasto della radio
+  function talkKey(code, down) {
+    const on = keyChan(code);
+    if (down) { if (on === undefined) return false; if (cfg.toggleTalk) toggleTalk(on); else if (ptt === 'idle') { heldKey = code; pttDown(on); } return true; }
+    if (!cfg.toggleTalk && code === heldKey) { heldKey = ''; pttUp(); } return true;
+  }
   window.addEventListener('keydown', (e) => {
     const at = document.activeElement.tagName;      // (con Spazio un pulsante selezionato si premerebbe: li' resta un pulsante)
-    if (e.code === cfg.key && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && me && !/INPUT|TEXTAREA|SELECT/.test(at) && !(at === 'BUTTON' && e.code === 'Space') && !anySheetOpen()) { e.preventDefault(); if (cfg.toggleTalk) toggleTalk(); else pttDown(); }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && me && !/INPUT|TEXTAREA|SELECT/.test(at) && !(at === 'BUTTON' && e.code === 'Space') && !anySheetOpen() && keyChan(e.code) !== undefined) { e.preventDefault(); if (!e.repeat) talkKey(e.code, true); }
   });
-  window.addEventListener('keyup', (e) => { if (e.code === cfg.key && !cfg.toggleTalk) pttUp(); });
+  window.addEventListener('keyup', (e) => talkKey(e.code, false));
+  // I pulsanti rapidi sotto la barra: si tengono premuti come il tasto.
+  function renderQuick() {
+    const box = $('quick'), list = quickNow().filter((n) => n !== tx); box.classList.toggle('hidden', !list.length || !!sleeping);
+    sync(box, list.map((n) => ({ k: n, n })), ({ n }) => {
+      const b = el('button'), k = el('kbd'); b.type = 'button'; b.style.setProperty('--q', SQUAD[n]); b.append(el('b', '', n), k); let mine = false;
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} if (cfg.toggleTalk) return toggleTalk(n); if (ptt === 'idle') { mine = true; pttDown(n); } });
+      const up = () => { if (mine) { mine = false; pttUp(); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      b._upd = () => { txt(k, quickKey(n).k); k.classList.toggle('hidden', !IS_WEB || IS_TOUCH); const c = chState.find((x) => x.name === n); b.classList.toggle('on', ptt !== 'idle' && airCh() === n); b.classList.toggle('busy', !!busyIn(c)); b.setAttribute('aria-label', `Hold to talk on ${n}`); b.title = `Hold to talk on ${n}`; };
+      return b;
+    });
+    // chi sta parlando sugli altri canali che ascolto
+    const rx = $('rx'), cur = ptt !== 'idle' ? airCh() : tx, on = []; for (const c of chState) if (joined.has(c.name) && c.name !== cur) for (const id of talkersOf(c)) if (me && id !== me.id) on.push({ k: c.id + ':' + id, n: c.name, w: (c.members.find((m) => m.id === id) || {}).name || '' });
+    rx.classList.toggle('hidden', joined.size < 2 || !!sleeping || !me); sync(rx, on, (it) => { const t = el('span'); t.dataset.noi18n = ''; t.style.setProperty('--q', SQUAD[it.n] || 'var(--dim)'); t._upd = (i) => txt(t, `${tr(i.n)} · ${i.w}`); return t; });
+  }
   // La mappa al centro. Mentre si usa la mappa i tasti arrivano a lei: tenendo premuto V, lei avvisa la radio (js/ponte.js in OPSROGER-TAK).
-  let mapUrl = '', mapFrame = null, mapDown = false;
-  const tellMap = () => { if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'tasto', code: cfg.key }, mapUrl); };
+  let mapUrl = '', mapFrame = null;
+  const tellMap = () => { if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'tasto', code: cfg.key, altri: quickNow().map((n) => quickKey(n).c) }, mapUrl); };
   function showMap(on, save) {
     on = !!(on && mapUrl); document.body.classList.toggle('hasmap', on); $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on);
     if (save) store.set('map', on);
@@ -1523,8 +1593,7 @@
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== mapUrl || !e.data) return;
     if (e.data.opsr === 'ciao') return tellMap();                 // la mappa si e' aperta: le dico qual e' il tasto
     if (e.data.opsr !== 'ptt' || !me) return;
-    const down = !!e.data.down; if (down === mapDown) return; mapDown = down;
-    if (cfg.toggleTalk) { if (down) toggleTalk(); } else if (down) { if (ptt === 'idle') pttDown(); } else pttUp();
+talkKey(e.data.code || cfg.key, !!e.data.down);
   });
 
   // Phones: the status bar is the talk button. Hold = talk until you let go. A quick tap = stay on air, tap again to stop.
@@ -1759,6 +1828,16 @@
   const mkSelect = (opts, val) => { const s = el('select'); for (const [v, t] of opts) { const o = el('option', '', t); o.value = v; s.append(o); } if (val != null) s.value = val; return s; };
   const roleTag = (u) => (u.role === 'admin' ? el('span', 'tg mod', 'Owner') : u.role === 'mod' ? el('span', 'tg mod', 'Mod') : null);
 
+  // Ruolo e squadra: due menu'. Si salva appena la scelta e' completa (per alcuni ruoli serve anche il colore).
+  const opPend = new Map();
+  function opPicker(op, set, id) {
+    const box = el('div', 'oppick'), r = mkSelect(OPS, id && opPend.has(id) ? opPend.get(id) : op.role), q = mkSelect([['', 'Pick a squad'], ...SQUADS.map((n) => [n, n])], op.squad || '');
+    r.setAttribute('aria-label', 'Role'); q.setAttribute('aria-label', 'Squad'); const need = () => NEEDS_SQUAD.includes(r.value), show = () => q.classList.toggle('hidden', !need());
+    const done = () => { show(); if (need() && !q.value) { if (id) opPend.set(id, r.value); return; } if (id) opPend.delete(id); if (document.activeElement) document.activeElement.blur(); set({ role: r.value, squad: need() ? q.value : '' }); };
+    r.onchange = q.onchange = done; box.onclick = (e) => e.stopPropagation(); show(); box.append(r, q); box._val = () => ({ role: r.value, squad: need() ? q.value : '' }); return box;
+  }
+  async function setOp(userId, o) { const r = await adminCall('set_op', { userId, role: o.role, squad: o.squad }); if (!r.ok) toast(r.error); }
+
   // one account, used on the People and Joint ops tabs: press it to see what you can do with it
   let openUser = 0;
   function userRow(u) {
@@ -1769,7 +1848,8 @@
     if (u.title) who.append(el('span', 'tg', u.title));
     if (u.disabled) who.append(el('span', 'tg off', 'Disabled'));
     if (isMeUser(u.username)) who.append(el('span', 'tg on', 'You'));
-    top.append(who); box.append(top);
+    if (u.op && u.op.role) who.append(opTag(u.op));
+    top.append(who); box.append(top); const pick = opPicker(u.op || { role: '', squad: '' }, (o) => setOp(u.id, o), u.id); box.append(pick);
     if (!can) return box;
     const chev = icon('down'); chev.classList.add('chev'); top.append(chev); top.type = 'button'; top.setAttribute('aria-expanded', openUser === u.id);
     top.onclick = () => { openUser = openUser === u.id ? 0 : u.id; renderAdmin(); };
@@ -1799,17 +1879,17 @@
     const card = el('div', 'ad-card'); card.append(el('h4', '', 'Add a person'));
     const f = el('div', 'ad-form');
     const un = mkInput('Username', { max: 24 });
-    const roles = [['user', 'Member']]; if (me.user.role === 'admin') roles.push(['mod', 'Moderator']);
+    const roles = [['user', 'Normal account']]; if (me.user.role === 'admin') roles.push(['mod', 'Moderator']);
     const rs = mkSelect(roles);
-    const pw = mkInput('Password (leave empty to make one)', { max: 100 }); pw.className = 'full';
+    const pw = mkInput('Password (leave empty to make one)', { max: 100 }); pw.className = 'full'; const opN = opPicker({ role: '', squad: '' }, () => {});
     const go1 = mkBtn('Create account', '', async () => {
-      const r = await adminCall('create_user', { username: un.value.trim(), role: rs.value, password: pw.value });
+      const r = await adminCall('create_user', { username: un.value.trim(), role: rs.value, password: pw.value, opRole: opN._val().role, opSquad: opN._val().squad });
       if (!r.ok) { toast(r.error); return; }
       un.value = ''; pw.value = '';
       showCreds('Account created', 'Give them this username and password. The password is shown only now (you can always reset it later).', [{ username: r.data.user.username, password: r.data.password, label: rs.value === 'mod' ? 'Moderator' : 'Member' }]);
     });
     go1.className = 'ghost pri full';
-    f.append(un, rs, pw, go1); card.append(f);
+    f.append(un, rs, opN, pw, go1); card.append(f);
     card.append(el('p', 'note', 'They pick their own callsign when they sign in.'));
     body.append(card);
 
@@ -1883,7 +1963,7 @@
       const row = el('div', 'ad-row'), who = el('div', 'who');
       who.append(el('span', 'odot on'), el('b', '', o.callsign), el('span', 'tg', '@' + o.username));
       const rt = roleTag(o); if (rt) who.append(rt);
-      if (o.tag) who.append(el('span', 'tg', o.tag));
+      if (o.tag) who.append(el('span', 'tg', o.tag)); if (o.op.role) who.append(opTag(o.op));
       who.append(el('small', '', o.channels.length ? o.channels.join(', ') : 'Not on any channel'));
       row.append(who);
       const acts = el('div', 'acts');
@@ -1891,7 +1971,7 @@
       if (iCanManage(o.role) && !isMeUser(o.username)) acts.append(mkBtn('Sign out', 'dng', async () => {
         if (await ask({ title: `Sign out ${o.callsign}?`, text: 'They need their password to sign back in.', ok: 'Sign out', danger: true })) send({ type: 'mod_kick_app', id: o.id });
       }));
-      row.append(acts); card.append(row);
+      row.append(acts, opPicker(o.op, (v) => setOp(o.userId, v), o.userId)); card.append(row);
     }
     if (!adminData.online.length) card.append(el('div', 'ad-empty', 'Nobody is signed in.'));
     body.append(card);
@@ -1900,7 +1980,7 @@
   const AUDIT = {
     admin_created: 'created the owner account', created_user: 'created member', created_mod: 'created moderator', created_joint: 'added joint-op person',
     created_faction: 'created faction', deleted_faction: 'deleted faction', deleted_user: 'deleted', disabled_user: 'disabled', enabled_user: 're-enabled',
-    reset_password: 'reset the password of', set_role: 'changed the role of', kicked_from_channel: 'kicked from a channel:', kicked_from_app: 'signed out of OPSROGER Radio:', muted: 'muted', unmuted: 'unmuted', deafened: 'deafened', undeafened: 'let hear again:',
+    reset_password: 'reset the password of', set_role: 'changed the role of', set_op: 'set the game role of', kicked_from_channel: 'kicked from a channel:', kicked_from_app: 'signed out of OPSROGER Radio:', muted: 'muted', unmuted: 'unmuted', deafened: 'deafened', undeafened: 'let hear again:',
     disabled_faction: 'switched off faction', enabled_faction: 'switched on faction', changed_own_password: 'changed their own password',
     set_channel_mode: 'changed the mode of', disconnected: 'disconnected (AFK):', disconnected_all: 'disconnected everyone:',
   };
@@ -1942,17 +2022,18 @@
   function setVol(name, v) { vols[name] = v; store.set('vols', vols); const g = spk.get(name); if (g) g.gain.value = v; }
   function personRow({ m: first }) {
     const id = first.id, box = el('div', 'pm'), top = el('button', 'pm-top'), av = avatar(first.name), nm = el('div', 'nm'), nameB = el('b'), pct = el('span', 'volpct'), chev = icon('down');
-    const more = el('div', 'pm-more'), vr = el('div', 'vrow'), r = el('input'), v = el('span', 'v'), act = el('div', 'pmact'); let m = first, tagKey = '', actKey = '';
+    const more = el('div', 'pm-more'), vr = el('div', 'vrow'), r = el('input'), v = el('span', 'v'), act = el('div', 'pmact'); const opBox = el('div'); let m = first, tagKey = '', actKey = '', opKey = '';
     top.type = 'button'; chev.classList.add('chev'); nm.append(nameB); top.append(av, nm, pct, chev);
-    r.type = 'range'; r.min = 0; r.max = 200; vr.append(icon('vol'), r, v); more.append(vr, act); box.append(top, more);
+    r.type = 'range'; r.min = 0; r.max = 200; vr.append(icon('vol'), r, v); more.append(vr, opBox, act); box.append(top, more);
     top.onclick = () => { if (me && id === me.id) return; openPerson = openPerson === id ? 0 : id; renderChannelPage(); };
     r.oninput = () => { txt(v, r.value + '%'); setVol(m.name, r.value / 100); txt(pct, r.value === '100' ? '' : r.value + '%'); };
     box._upd = ({ m: now, talking, ch }) => {
       m = now; const isMe = me && id === me.id, open = openPerson === id && !isMe;
       box.className = 'pm' + (isMe ? ' me' : '') + (talking ? ' talk' : '') + (open ? ' open' : ''); top.disabled = false; chev.classList.toggle('hidden', !!isMe); top.setAttribute('aria-expanded', open);
-      setAvatar(av, m.name); txt(nameB, m.name);
-      const tags = [isMe && ['tag', 'You'], ROLE_LABEL[m.role] && ['tag', ROLE_LABEL[m.role]], m.tag && ['tag', m.tag], m.u && isStaff() && ['tag', '@' + m.u], talking && ['tag live', 'Talking'], m.mute && ['tag bad', 'Muted'], m.deaf && ['tag bad', 'Deafened']].filter(Boolean), tk = tags.join('|');
-      if (tk !== tagKey) { tagKey = tk; while (nameB.nextSibling) nameB.nextSibling.remove(); tags.forEach(([c, t]) => nm.append(el('span', c, t))); }
+      setAvatar(av, m.name); txt(nameB, m.name); av.classList.toggle('host', m.op.role === 'host'); nameB.classList.toggle('hostname', m.op.role === 'host');
+      const tags = [m.op.role && ['', JSON.stringify(m.op)], isMe && ['tag', 'You'], ROLE_LABEL[m.role] && ['tag', ROLE_LABEL[m.role]], m.tag && ['tag', m.tag], m.u && isStaff() && ['tag', '@' + m.u], talking && ['tag live', 'Talking'], m.mute && ['tag bad', 'Muted'], m.deaf && ['tag bad', 'Deafened']].filter(Boolean), tk = tags.join('|');
+      if (tk !== tagKey) { tagKey = tk; while (nameB.nextSibling) nameB.nextSibling.remove(); tags.forEach(([c, t]) => nm.append(c ? el('span', c, t) : opTag(m.op))); }
+      const pk = open && isStaff() && m.uid ? m.uid + JSON.stringify(m.op) : ''; if (pk !== opKey) { opKey = pk; opBox.replaceChildren(); if (pk) opBox.append(opPicker(m.op, (o) => setOp(m.uid, o))); }
       const vol = Math.round((vols[m.name] != null ? vols[m.name] : 1) * 100); txt(pct, isMe || vol === 100 ? '' : vol + '%');
       if (document.activeElement !== r) { r.value = vol; paintRange(r); } txt(v, r.value + '%'); r.setAttribute('aria-label', 'Volume for ' + m.name);
       const ak = !isMe && iCanManage(m.role) ? `${ch}|${!!m.mute}|${!!m.deaf}` : '';
@@ -1978,15 +2059,17 @@
     txt($('pcModeNote'), openNet ? 'Everyone can talk at once, on every channel.' : c && c.mode === 'queue' ? 'One person talks at a time, across all channels.' : 'One person talks at a time on each channel.');
     $('pcModeCtl').classList.toggle('hidden', !(isStaff() && c)); document.querySelector('.pc-mode').classList.toggle('hidden', !!(isStaff() && c));
     if (document.activeElement !== $('pcMode')) $('pcMode').value = (c && c.mode) || 'channel';
-    txt($('pcJoin'), isJ ? 'Leave' : 'Join'); $('pcJoin').className = 'ghost' + (isJ ? '' : ' pri');
+    txt($('pcJoin'), isJ ? 'Leave' : right(name) < 2 ? 'Listen' : 'Join'); $('pcJoin').className = 'ghost' + (isJ ? '' : ' pri') + (right(name) < 1 || (isJ && autoCh.includes(name)) ? ' hidden' : '');
+    $('pcVolBox').classList.toggle('hidden', !isJ); if (document.activeElement !== $('pcVol')) { $('pcVol').value = Math.round((chVols[name] != null ? chVols[name] : 1) * 100); paintRange($('pcVol')); } txt($('pcVolV'), $('pcVol').value + '%');
     $('pcTx').classList.toggle('hidden', !isJ); $('pcHist').classList.toggle('hidden', !isJ);
-    txt($('pcTx'), tx === name ? 'Your talk channel' : 'Talk here'); $('pcTx').className = 'ghost' + (isJ ? '' : ' hidden') + (tx === name ? ' sel' : ' pri');
+    txt($('pcTx'), tx === name ? 'Your talk channel' : 'Talk here'); $('pcTx').className = 'ghost' + (isJ && right(name) === 2 ? '' : ' hidden') + (tx === name ? ' sel' : ' pri');
     $('pcFilter').classList.toggle('hidden', members.length < 9 && !$('pcFilter').value);
     const q = $('pcFilter').value.trim().toLowerCase(), t = talkersOf(c);
     const items = members.filter((m) => !q || m.name.toLowerCase().includes(q)).sort(RANK(c, myId)).map((m) => ({ k: m.id, m, ch: name, talking: t.includes(m.id) }));
     if (!items.length && q) items.push({ k: 'none' });
     sync($('pcList'), items, (it) => (it.m ? personRow(it) : el('p', 'empty', 'No one matches that search.')));
   }
+  $('pcVol').oninput = () => { const n = basePage().name; txt($('pcVolV'), $('pcVol').value + '%'); chVols[n] = $('pcVol').value / 100; store.set('chvols', chVols); };
   $('pcFilter').oninput = () => renderChannelPage();
   $('pcMode').onchange = (e) => { const n = basePage().name; if (n) send({ type: 'mod_set_mode', ch: n, mode: e.target.value }); };
   $('pcJoin').onclick = () => { const n = basePage().name; setJoined(n, !joined.has(n)); };
@@ -2022,9 +2105,9 @@
     order = list; store.set('order2', order); render();
   }
   function setJoined(name, on) {
-    if (on) { joined.add(name); send({ type: 'join', ch: name }); if (!tx || !joined.has(tx)) tx = name; }
+    if (on) { joined.add(name); send({ type: 'join', ch: name }); if ((!tx || !joined.has(tx)) && right(name) === 2) tx = name; }
     else {
-      if (ptt !== 'idle' && tx === name) pttUp();
+      if (ptt !== 'idle' && airCh() === name) pttUp();
       if (outbox && outbox.ch === name) cancelOutbox();
       joined.delete(name); send({ type: 'leave', ch: name });
       if (tx === name) tx = [...joined][0] || '';
@@ -2033,7 +2116,7 @@
   }
   function tryJoin(name) { setJoined(name, true); }
   function selectTx(name) {
-    if (ptt !== 'idle') return;
+    if (ptt !== 'idle' || right(name) < 2) return;
     tx = name; store.set('tx2', tx); render();
   }
   $('addForm').addEventListener('submit', (e) => {
@@ -2065,7 +2148,7 @@
     row.tabIndex = 0; row.setAttribute('role', 'button');
     row.onclick = () => {
       if (editCh && joined.has(name)) return;
-      if (joined.has(name)) { selectTx(name); return; }                    // instant
+      if (joined.has(name)) { if (right(name) < 2) toast(`You can only listen on ${name}.`, 'info'); else selectTx(name); return; }                    // instant
       clearTimeout(rowClickTimer); rowClickTimer = setTimeout(() => tryJoin(name), IS_TOUCH ? 0 : 230);    // (a double-click only looks inside, so wait a moment before joining)
     };
     row.ondblclick = () => { if (editCh) return; clearTimeout(rowClickTimer); openPerson = 0; go({ p: 'channel', name }); };
@@ -2097,11 +2180,11 @@
       row.title = (c && c.desc) || '';
       txt(badgeN, isJ ? String(p) : '#'); if (document.activeElement !== num) num.value = p || ''; up.disabled = p <= 1; down.disabled = p >= of;
       const h = isJ && hist.get(name), last = h && h[h.length - 1];
-      txt(sub, t0 ? (mine ? "You're on air" : `${t0.name}${tk.length > 1 ? ` +${tk.length - 1}` : ''} is talking`) : last ? `${last.from === (me && me.name) ? 'You' : last.from}, ${ago(last.ts)}` : (c && c.desc) || (n || sleeping ? '' : 'Empty'));
+      txt(sub, t0 ? (mine ? "You're on air" : `${t0.name}${tk.length > 1 ? ` +${tk.length - 1}` : ''} is talking`) : last ? `${last.from === (me && me.name) ? 'You' : last.from}, ${ago(last.ts)}` : right(name) < 2 && isJ ? 'Listen only' : (c && c.desc) || (n || sleeping ? '' : 'Empty'));
       sub.classList.toggle('hidden', !sub.textContent);
       const own = IS_DESKTOP && hk && hk.keys && hk.keys['ch:' + name], k = isJ ? (own ? prettyKey(own) : slotKeyLabel(p)) : ''; txt(key, k); key.classList.toggle('hidden', !k);
       txt(cnt, String(n)); peek.classList.toggle('zero', !n);
-      txt(tog, isJ ? 'Leave' : 'Join'); tog.setAttribute('aria-label', `${isJ ? 'Leave' : 'Join'} ${name}`);
+      tog.classList.toggle('hidden', isJ && autoCh.includes(name)); txt(tog, isJ ? 'Leave' : right(name) < 2 ? 'Listen' : 'Join'); tog.setAttribute('aria-label', `${isJ ? 'Leave' : 'Join'} ${name}`);
     };
     return row;
   }
@@ -2115,7 +2198,7 @@
   function renderChannels() {
     const box = $('chlist'), names = new Set(chState.map((c) => c.name)); joined.forEach((n) => names.add(n));
     order = joinedList();                                                        // keep the saved order tidy
-    const rest = [...names].filter((n) => !joined.has(n)); if (!order.length) editCh = false;
+    const rest = [...names].filter((n) => !joined.has(n) && right(n) > 0); $('addForm').classList.toggle('hidden', !isStaff()); if (!order.length) editCh = false;
     const items = [];
     if (order.length) { items.push({ k: '#mine', title: 'Your channels' }); order.forEach((name, i) => items.push({ k: name, name, pos: i + 1, of: order.length })); }
     if (rest.length) { items.push({ k: '#rest', title: order.length ? 'More channels' : 'Pick a channel to join' }); rest.forEach((name) => items.push({ k: name, name, pos: 0, of: 0 })); }
@@ -2160,10 +2243,10 @@
   function sigWake() { sigColor = getComputedStyle(bar).getPropertyValue('--c').trim(); if (!sigRaf && (sigSource() || $('barTime').textContent)) sigRaf = requestAnimationFrame(sigDraw); }
 
   function renderConsole() {
-    const ch = txChan(), isJ = joined.has(tx), online = ws && ws.readyState === 1, myId = me ? me.id : -1, open = !!(ch && ch.mode === 'open');
+    const cur = ptt !== 'idle' ? airCh() : tx, ch = chState.find((c) => c.name === cur), isJ = joined.has(cur), online = ws && ws.readyState === 1, myId = me ? me.id : -1, open = !!(ch && ch.mode === 'open');
     const others = talkersOf(ch).filter((id) => id !== myId), named = (id) => (ch && ch.members.find((m) => m.id === id) || { name: 'Someone' }).name;
     const busy = busyIn(ch) ? (others.length ? { name: named(others[0]) } : floorNow ? { name: floorNow.name, on: floorNow.ch } : { name: 'Someone' }) : null;
-    txt($('txch'), isJ ? tx : 'No channel'); $('txch').style.setProperty('--q', (isJ && SQUAD[tx]) || 'var(--faint)'); const dsc = $('txdesc'); txt(dsc, (isJ && ch && ch.desc) || ''); dsc.classList.toggle('hidden', !dsc.textContent);
+    txt($('txch'), isJ ? cur : 'No channel'); $('txch').style.setProperty('--q', (isJ && SQUAD[cur]) || 'var(--faint)'); const dsc = $('txdesc'); txt(dsc, (isJ && ch && ch.desc) || ''); dsc.classList.toggle('hidden', !dsc.textContent);
     // The bar says what is happening and what to do. Where talking is done with a key, it names your key.
     const tap = cfg.toggleTalk || (hk && hk.pressOnly), k = IS_DESKTOP ? (hk && hk.keys && hk.keys.talk ? ({ Mouse3: 'middle mouse', Mouse4: 'mouse back', Mouse5: 'mouse forward' }[hk.keys.talk] || hk.keys.talk) : 'your talk key') : cfg.keyName;
     const how = IS_TOUCH ? (tap ? 'Tap' : 'Hold') : `${tap ? 'Press' : 'Hold'} ${k}`, stop = tap || touchLatched ? (IS_TOUCH ? 'Tap to stop' : `Press ${k} to stop`) : 'Let go to stop';
@@ -2173,13 +2256,14 @@
     if (sleeping) { cls = 'off'; main = 'Asleep'; sub = IS_TOUCH ? 'Tap to reconnect' : `Press ${k} to reconnect`; st = 'Asleep'; }
     else if (!online) { cls = 'off'; main = me ? 'Reconnecting…' : 'Connecting…'; st = 'Offline'; col = 'var(--red)'; }
     else if (!isJ) { cls = 'off'; main = 'Join a channel to talk'; st = ''; }
-    else if (myRestr(tx).mute) { cls = 'off'; main = 'Muted here'; sub = 'By a moderator. You can listen'; st = 'Muted'; col = 'var(--red)'; }
+    else if (right(cur) < 2) { cls = 'off'; main = 'Listen only'; sub = 'Your role can listen here, not talk'; st = ''; }
+    else if (myRestr(cur).mute) { cls = 'off'; main = 'Muted here'; sub = 'By a moderator. You can listen'; st = 'Muted'; col = 'var(--red)'; }
     else if (ptt === 'live' || ptt === 'pending') { cls = 'live'; main = 'On air'; sub = cfg.vox.on && voxActive ? 'Stops when you do' : stop; st = 'On air'; col = 'var(--green)'; }
     else if (ptt === 'rec') { cls = 'rec'; main = 'Recording'; sub = `Sends when ${busy ? busy.name : 'the channel'} ${busy ? 'finishes' : 'is clear'}`; st = 'In line'; col = 'var(--amber)'; }
     else if (sending) { cls = 'live'; main = 'Sending your message'; st = 'On air'; col = 'var(--green)'; }
     else if (busy) { cls = 'busy'; main = busy.name; const wait = cfg.busyMode === 'warn' ? 'Wait for them to finish' : `${how} to get in line`; sub = innerWidth < 380 && !busy.on ? wait : `${busy.on ? `On ${busy.on}` : 'Talking'} · ${wait[0].toLowerCase()}${wait.slice(1)}`; st = 'Busy'; col = 'var(--amber)'; }
     else { cls = cfg.vox.on ? 'vox' : ''; main = cfg.vox.on ? 'Just speak' : `${how} to talk`; if (open && others.length) sub = `${named(others[0])}${others.length > 1 ? ` +${others.length - 1}` : ''} talking`; else if (cfg.vox.on) sub = 'VOX is on'; st = open ? 'Open net' : 'Clear'; col = 'var(--green)'; }
-    if (isJ && myRestr(tx).deaf) st = "Can't hear"; if (selfDeaf && online) { st = 'Deafened'; col = 'var(--red)'; }
+    if (isJ && myRestr(cur).deaf) st = "Can't hear"; if (selfDeaf && online) { st = 'Deafened'; col = 'var(--red)'; }
     if (bar.className !== cls) bar.className = cls; txt($('barMain'), main); txt($('barSub'), sub); txt($('status'), st); $('status').style.color = col; $('status').classList.toggle('hidden', !st);
     if (ptt !== lastPtt) { if (lastPtt === 'idle' || ptt === 'live') talkFrom = Date.now(); lastPtt = ptt; }
     const db = $('deafBtn'); db.classList.toggle('on', selfDeaf); db.setAttribute('aria-pressed', selfDeaf); $('deafIc').setAttribute('href', selfDeaf ? '#i-earoff' : '#i-ear'); txt($('deafTx'), selfDeaf ? 'Deafened' : 'Deafen');
@@ -2188,7 +2272,9 @@
     $('replay').disabled = !isJ;
     $('outbox').classList.toggle('hidden', !outbox); if (outbox) txt($('outtxt'), outbox.state === 'wait' ? `Your message to ${outbox.ch} is in line` : `Sending to ${outbox.ch}…`);
     const title = busy ? `${busy.name} · OPSROGER Radio` : 'OPSROGER Radio'; if (document.title !== title) document.title = title;
-    sigWake();
+    const ob = $('meOp'); ob.classList.toggle('hidden', !myOp.role); ob.classList.toggle('host', myOp.role === 'host'); txt(ob, opText(myOp)); if (myOp.role) ob.style.setProperty('--q', opColor(myOp));
+    $('opnote').classList.toggle('hidden', !rights || !!myOp.role || !!sleeping || !online);
+    renderQuick(); sigWake();
   }
 
   function renderRoster() {
@@ -2200,8 +2286,8 @@
       const li = el('li'), open = () => { openPerson = it.m && (!me || it.m.id !== me.id) ? it.m.id : 0; go({ p: 'channel', name: tx }); }; li.onclick = open;
       if (it.more) { li.className = 'more'; li._upd = (x) => txt(li, `+${x.more}`); return li; }
       const av = avatar(it.m.name), who = el('span', 'who'), n = el('span'), s = el('small'); who.append(n, s); li.append(av, who);
-      li._upd = ({ m, talk }) => { const mine = m.id === myId; li.className = (mine ? 'me' : '') + (talk ? ' talk' : ''); setAvatar(av, m.name); txt(n, m.name + (mine ? ' (you)' : '')); li.title = m.name;
-        txt(s, [talk ? 'Talking' : '', m.mute ? 'Muted' : '', m.deaf ? 'Deafened' : '', ROLE_LABEL[m.role] || '', m.tag].filter(Boolean).join(' · ')); };
+      li._upd = ({ m, talk }) => { const mine = m.id === myId; li.className = (mine ? 'me' : '') + (talk ? ' talk' : ''); setAvatar(av, m.name); txt(n, m.name + (mine ? ' (you)' : '')); li.title = m.name; av.classList.toggle('host', m.op.role === 'host'); n.classList.toggle('hostname', m.op.role === 'host');
+        txt(s, [opText(m.op), ...[talk ? 'Talking' : '', m.mute ? 'Muted' : '', m.deaf ? 'Deafened' : '', ROLE_LABEL[m.role] || ''].filter(Boolean).map(tr), m.tag].filter(Boolean).join(' · ')); };
       return li;
     });
   }
@@ -2216,7 +2302,7 @@
   // The small transmit / receive indicator (desktop app): green arrows out while you talk, amber arrows in with the speaker's name.
   let ovKey = '';
   function overlayState() {
-    if (ptt === 'live' || (outbox && outbox.state === 'send')) return { mode: 'tx', name: me ? me.name : '', channel: ptt === 'live' ? tx : outbox.ch };
+    if (ptt === 'live' || (outbox && outbox.state === 'send')) return { mode: 'tx', name: me ? me.name : '', channel: ptt === 'live' ? airCh() : outbox.ch };
     for (const name of joinedList()) {
       const c = chState.find((x) => x.name === name);
       const others = talkersOf(c).filter((id) => me && id !== me.id);
@@ -2498,18 +2584,27 @@
   const setKey = (code, name) => { if (ptt !== 'idle') pttUp(); cfg.key = code; cfg.keyName = name; saveCfg(); tellMap(); syncSettingsUi(); refreshTalkHints(); render(); };
   const tr = (t) => (window.__T ? window.__T(t) : t);           // (dentro i riquadri dei tasti la traduzione automatica non passa)
   let keyWait = null;
-  $('kWebSet').onclick = () => {
-    if (keyWait) return keyWait(); const kb = $('kWeb'); kb.textContent = tr('Press a key…'); kb.classList.add('capturing');
+  function pickKey(kb, old, id, done) {
+    if (keyWait) return keyWait(); kb.textContent = tr('Press a key…'); kb.classList.add('capturing');
     const on = (e) => {
       e.preventDefault(); e.stopImmediatePropagation(); if (/^(Control|Alt|Shift|Meta|OS)/.test(e.code)) return;
       if (e.code === 'Escape') return keyWait();
       if (!e.code || NO_KEY.test(e.code)) { toast('That key is used by the browser or the map. Pick another one.'); return; }
+      if ((id && e.code === cfg.key) || QUICK.some(([n]) => n !== id && right(n) === 2 && quickKey(n).c === e.code)) { toast('That key is already used by the radio. Pick another one.'); return; }
       const c = e.code, nm = c === 'Space' ? 'Space' : c.startsWith('Numpad') ? 'Num ' + (e.key.length === 1 ? e.key : c.slice(6)) : /^F\d/.test(c) ? c : c.startsWith('Digit') ? c.slice(5) : e.key && e.key.length === 1 ? e.key.toUpperCase() : c.replace(/^Key/, '');
-      keyWait(); setKey(c, nm);
+      keyWait(); done(c, nm);
     };
-    keyWait = () => { window.removeEventListener('keydown', on, true); kb.classList.remove('capturing'); kb.textContent = tr(cfg.keyName); keyWait = null; };
+    keyWait = () => { window.removeEventListener('keydown', on, true); kb.classList.remove('capturing'); kb.textContent = tr(old()); keyWait = null; };
     window.addEventListener('keydown', on, true);
-  };
+  }
+  $('kWebSet').onclick = () => pickKey($('kWeb'), () => cfg.keyName, '', setKey);
+  function renderQuickKeys() {
+    const box = $('qkRows'); box.replaceChildren();
+    for (const [n] of QUICK) if (rights && right(n) === 2) {
+      const row = el('div', 'krow'), kb = el('kbd', '', tr(quickKey(n).k)), b = mkBtn('Change', '', () => pickKey(kb, () => quickKey(n).k, n, (c, k) => { if (ptt !== 'idle') pttUp(); cfg.qk = { ...cfg.qk, [n]: { c, k } }; saveCfg(); tellMap(); renderQuickKeys(); render(); }));
+      row.append(el('span', 'lbl', n), kb, b); box.append(row);
+    }
+  }
   $('kWebDef').onclick = () => setKey('KeyV', 'V');
   $('cBoost').onchange = (e) => { cfg.boost = e.target.checked; saveCfg(); if (workletNode) workletNode.port.postMessage({ boost: cfg.boost }); };
   $('cVox').onchange = (e) => { cfg.vox.on = e.target.checked; saveCfg(); if (!cfg.vox.on) { preroll = []; if (voxActive) { voxActive = false; pttUp(); } } render(); };
