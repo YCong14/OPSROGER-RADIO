@@ -28,12 +28,28 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | Feature | How it works |
 |---|---|
 | **Map in the middle** | Hold **V** (or your own key) and talk even while using the map |
-| **Squad channels** | Command, Red, Orange, Blue, Green, Yellow, Air and Briefing room, plus any you create |
+| **Squad channels** | Command, Red, Orange, Blue, Green, Yellow, Air and Briefing room, plus any moderators create |
 | **No talking over** | One person at a time per channel, so squads never block each other |
 | **Queued messages** | Channel busy? Your voice is recorded and sent as soon as it clears |
 | **Walkie-talkie effect** | Or light radio, or clean voice: everyone picks how others sound |
 | **Replay** | Message history and a volume for each person |
 | **Accounts** | Created by moderators, in Italian and English |
+
+## Roles: who hears whom
+
+| Role | Hears | Talks on |
+|---|---|---|
+| **HOST** (gold, runs the event) | Every channel | Every channel |
+| **Command** | Every channel | Every channel |
+| **Squad leader** | Own squad, Squad leaders, Command | Own squad, Squad leaders, Command |
+| **JTAC** | Own squad, Command, Air | Own squad, Command, Air |
+| **Pilot** | Air, Command | Air, Command |
+| **Member** | Own squad, plus Command after joining it | Own squad |
+| No role | Briefing room | Briefing room |
+
+Only moderators give roles, even during a match. The server enforces the rules. The **all call** from HOST and Command reaches everyone.
+
+**Quick keys**, held down and changeable: **V** your channel, **B** Command, **N** Squad leaders, **H** Air, **G** all call.
 
 ## On the phone
 
@@ -54,7 +70,7 @@ Each works on its own. Together, the radio shows the map in the middle and you t
 <summary><b>What changed from Roger</b></summary>
 <br>
 
-Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, the OPSROGER-TAK map in the middle, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
+Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, roles, quick keys, the OPSROGER-TAK map in the middle, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
 
 </details>
 

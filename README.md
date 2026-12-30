@@ -28,12 +28,28 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | Funzione | Come funziona |
 |---|---|
 | **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa |
-| **Canali delle squadre** | Comando, Rosso, Arancione, Blu, Verde, Giallo, Aria e Sala briefing, più quelli creati al momento |
+| **Canali delle squadre** | Comando, Rosso, Arancione, Blu, Verde, Giallo, Aria e Sala briefing, più quelli creati dai moderatori |
 | **Niente voci sovrapposte** | Una persona alla volta per canale: le squadre non si bloccano tra loro |
 | **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
 | **Effetto walkie-talkie** | Oppure radio leggera o voce pulita: ognuno sceglie come sentire gli altri |
 | **Riascolto** | Cronologia dei messaggi e volume regolabile per ogni persona |
 | **Account** | Creati dai moderatori, in italiano e inglese |
+
+## Ruoli: chi sente chi
+
+| Ruolo | Sente | Parla in |
+|---|---|---|
+| **HOST** (dorato, chi offre l'evento) | Tutti i canali | Tutti i canali |
+| **Comando** | Tutti i canali | Tutti i canali |
+| **Caposquadra** | Sua squadra, Capisquadra, Comando | Sua squadra, Capisquadra, Comando |
+| **JTAC** | Sua squadra, Comando, Aria | Sua squadra, Comando, Aria |
+| **Pilota** | Aria, Comando | Aria, Comando |
+| **Membro** | Sua squadra, più Comando se ci entra | Sua squadra |
+| Senza ruolo | Sala briefing | Sala briefing |
+
+I ruoli li danno solo i moderatori, anche durante una partita. Le regole le applica il server. La **chiamata generale** di HOST e Comando arriva a tutti.
+
+**Tasti rapidi**, da tenere premuti e modificabili: **V** proprio canale, **B** Comando, **N** Capisquadra, **H** Aria, **G** chiamata generale.
 
 ## Sul telefono
 
@@ -54,7 +70,7 @@ Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla
 <summary><b>Cosa è cambiato rispetto a Roger</b></summary>
 <br>
 
-Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, mappa al centro, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
+Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, ruoli, tasti rapidi, mappa al centro, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
 
 </details>
 

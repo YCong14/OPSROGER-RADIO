@@ -28,15 +28,18 @@ const TOKEN_LIFE_MS = 30 * 24 * 3600 * 1000;
 const KICK_BLOCK_MS = 10 * 60 * 1000;  // kicked from a channel = can't rejoin it for 10 minutes
 
 // OPSROGER Radio: i canali fissi. Nome di massimo 20 caratteri; `desc` si vede nell'app.
-const TEST_CHANNEL = 'SALA BRIEFING';
+const ruoli = require('./lib/ruoli');
+const TEST_CHANNEL = ruoli.BRIEFING;
 const DEFAULT_CHANNELS = [
   { name: 'COMANDO', desc: 'Command and squad leaders' },
+  { name: ruoli.CAPI, desc: 'Squad leaders of every colour' },
   { name: 'ROSSO', desc: 'Red team' },
   { name: 'ARANCIONE', desc: 'Orange team' },
   { name: 'BLU', desc: 'Blue team' },
   { name: 'VERDE', desc: 'Green team' },
   { name: 'GIALLO', desc: 'Yellow team' },
   { name: 'ARIA', desc: 'Helicopters and air support' },
+  { name: ruoli.TUTTI, desc: 'Command talks to everyone' },
   { name: TEST_CHANNEL, desc: 'Everyone meets here, before and after. Test your mic here too.' },
 ];
 // La mappa OPSROGER-TAK che si vede al centro della radio. MAP_SITE vuoto = niente mappa.
@@ -149,8 +152,8 @@ const isStaff = (c) => !!c.user && (c.user.role === 'admin' || c.user.role === '
 
 function memberView(c, forStaff) {
   const u = c.user, tag = u.role === 'joint' ? [accounts.factionName(u), u.title].filter(Boolean).join(' · ') : (u.title || '');
-  const m = { id: c.id, name: c.name, role: u.role, tag };
-  if (forStaff) m.u = u.username;               // only moderators can see which account is behind a callsign
+  const m = { id: c.id, name: c.name, role: u.role, tag, op: ruoli.di(u) };
+  if (forStaff) { m.u = u.username; m.uid = u.id; }              // only moderators can see which account is behind a callsign
   return m;
 }
 
@@ -236,10 +239,12 @@ function grantFloor(ch, client) {
 function serveWaiters() {
   let granted = false;
   for (;;) {
-    const at = floorLine.findIndex((w) => globalMode === 'open' || !(globalMode === 'channel' ? w.ch.talkers.size : talkingNow().length));
+    // (OPSROGER Radio: HOST e Comando passano davanti agli altri in coda; tra pari vale l'ordine di arrivo)
+    let at = -1, best = -1;
+    floorLine.forEach((w, i) => { const p = ruoli.precedenza(w.c.user); if (p > best && (globalMode === 'open' || !(globalMode === 'channel' ? w.ch.talkers.size : talkingNow().length))) { best = p; at = i; } });
     if (at < 0) break;                                            // nobody waiting, or everyone waiting has a busy channel
     const { c, ch } = floorLine.splice(at, 1)[0];
-    if (!ch.members.has(c) || c.ws.readyState !== 1 || isMuted(c, ch) || channels.get(ch.name) !== ch) continue;
+    if (!ch.members.has(c) || c.ws.readyState !== 1 || isMuted(c, ch) || ruoli.accesso(c.user, ch.name) < 2 || channels.get(ch.name) !== ch) continue;
     grantFloor(ch, c); granted = true;
   }
   return granted;
@@ -252,6 +257,26 @@ function releaseFloor(ch, client, noServe) {
   client.talkingIn = null;
   finalizeRecording(client);
   if (!noServe && serveWaiters()) broadcastAir();
+}
+
+// Entra nel canale (i controlli sono gia' stati fatti) e riceve i messaggi recenti.
+function enterChannel(client, ch) {
+  ch.members.add(client); client.channels.add(ch);
+  const rs = restrictionOf(client, ch); if (rs) sendTo(client, { type: 'restricted', ch: ch.name, mute: !!rs.mute, deaf: !!rs.deaf, by: rs.by, quiet: true });   // still muted / deafened from before
+  sendTo(client, { type: 'history', ch: ch.name, items: history.filter((h) => h.ch === ch.name).slice(-HISTORY_PER_CHANNEL).map(metaOf) });
+}
+const isBlocked = (u, name) => { const until = bans.get(`${u.id}|${name}`); return until && until > Date.now() ? until : 0; };
+// Applica il ruolo di gioco: fuori dai canali che non gli spettano, dentro quelli in cui deve stare. Vale all'ingresso e quando un moderatore lo cambia.
+function applyOp(client, changedBy) {
+  const u = client.user, auto = ruoli.automatici(u).filter((n) => !isBlocked(u, n));
+  for (const ch of [...client.channels]) {
+    const a = ruoli.accesso(u, ch.name);
+    if (!a || (changedBy && !auto.includes(ch.name) && ch.isDefault && ch.name !== TEST_CHANNEL)) { leaveChannel(client, ch); continue; }
+    if (a < 2) { unqueue(client, ch); if (ch.talkers.has(client)) { releaseFloor(ch, client); sendTo(client, { type: 'timeout', ch: ch.name }); } }
+  }
+  const rights = {}; for (const ch of channels.values()) if (ch.isDefault) rights[ch.name] = ruoli.accesso(u, ch.name);
+  sendTo(client, { type: 'op', op: ruoli.di(u), auto, rights, other: ruoli.accesso(u, '#'), by: changedBy || undefined });
+  for (const n of auto) { const ch = channels.get(n); if (ch && !client.channels.has(ch)) enterChannel(client, ch); }
 }
 
 function leaveChannel(client, ch) {
@@ -528,6 +553,7 @@ async function handleHello(client, msg) {
     user: { username: user.username, role: user.role, title: user.title || '', faction: accounts.factionName(user) },
     storage: isStaff(client) ? store.kind : undefined,
   });
+  applyOp(client);
   broadcastState(); notifyStaff({ type: 'admin_changed' });
 }
 
@@ -540,7 +566,7 @@ async function handleAdmin(client, msg) {
     switch (msg.op) {
       case 'list': {
         r = accounts.list(actor);
-        if (r.ok) r.data.online = authed().map((c) => ({ id: c.id, callsign: c.name, username: c.user.username, role: c.user.role, tag: memberView(c, false).tag, channels: [...c.channels].map((x) => x.name) }));
+        if (r.ok) r.data.online = authed().map((c) => ({ id: c.id, callsign: c.name, username: c.user.username, role: c.user.role, userId: c.user.id, op: ruoli.di(c.user), tag: memberView(c, false).tag, channels: [...c.channels].map((x) => x.name) }));
         break;
       }
       case 'create_user': r = await accounts.createUser(actor, msg); break;
@@ -548,6 +574,11 @@ async function handleAdmin(client, msg) {
       case 'set_disabled': r = await accounts.setDisabled(actor, msg.userId, msg.disabled); break;
       case 'reset_password': r = await accounts.resetPassword(actor, msg.userId, msg.password); break;
       case 'set_role': r = await accounts.setRole(actor, msg.userId, msg.role); break;
+      case 'set_op': {
+        r = await accounts.setOp(actor, msg.userId, msg.role, msg.squad);
+        if (r.ok) { for (const c of authed()) if (c.user.id === r.user.id) applyOp(c, client.name); r = { ok: true }; }
+        break;
+      }
       case 'set_title': r = await accounts.setTitle(actor, msg.userId, msg.title); break;
       case 'create_faction': r = await accounts.createFaction(actor, msg); break;
       case 'add_faction_user': r = await accounts.addFactionUser(actor, msg); break;
@@ -643,16 +674,15 @@ wss.on('connection', (ws, req) => {
     if (msg.type === 'join') {
       const name = cleanName(msg.ch, MAX_NAME).toUpperCase();
       if (!name) return;
-      const until = bans.get(`${client.user.id}|${name}`);
-      if (until && until > Date.now()) { sendTo(client, { type: 'join_denied', ch: name, reason: 'blocked', minutes: Math.ceil((until - Date.now()) / 60000) }); return; }
+      const until = isBlocked(client.user, name);
+      if (until) { sendTo(client, { type: 'join_denied', ch: name, reason: 'blocked', minutes: Math.ceil((until - Date.now()) / 60000) }); return; }
       const existing = channels.get(name);
+      if (!ruoli.accesso(client.user, name) || (!existing && !isStaff(client))) { sendTo(client, { type: 'join_denied', ch: name, reason: existing ? 'role' : 'create' }); return; }   // (solo i moderatori creano canali)
       if (!(existing && client.channels.has(existing)) && client.channels.size >= MAX_CHANNELS_PER_USER) return;   // (one person can't join, or create, endless channels)
       const ch = getChannel(name);
       if (!ch) return;
-      ch.members.add(client); client.channels.add(ch);
-      const rs = restrictionOf(client, ch); if (rs) sendTo(client, { type: 'restricted', ch: ch.name, mute: !!rs.mute, deaf: !!rs.deaf, by: rs.by, quiet: true });   // still muted / deafened from before
+      enterChannel(client, ch);
       broadcastState(); notifyStaff({ type: 'admin_changed' });
-      sendTo(client, { type: 'history', ch: ch.name, items: history.filter((h) => h.ch === ch.name).slice(-HISTORY_PER_CHANNEL).map(metaOf) });
     } else if (msg.type === 'get_audio') {
       // Replay a past message. Only members of that message's channel may fetch it.
       const item = history.find((h) => h.id === msg.id);
@@ -669,7 +699,7 @@ wss.on('connection', (ws, req) => {
       const ch = channels.get(String(msg.ch));
       if (!ch || !ch.members.has(client)) return;
       if (dataCapped()) { sendTo(client, { type: 'data_cap', capGb: DATA_CAP / 1e9 }); return; }
-      if (isMuted(client, ch)) { sendTo(client, { type: 'muted', ch: ch.name }); return; }
+      if (isMuted(client, ch) || ruoli.accesso(client.user, ch.name) < 2) { sendTo(client, { type: 'muted', ch: ch.name }); return; }   // (tolta la voce, oppure un ruolo che qui puo' solo ascoltare)
       if (globalMode !== 'open') {                                       // one at a time across ALL channels: whoever got the air first keeps it
         const holder = floorHolder(ch);
         if (holder && holder !== client) { sendTo(client, { type: 'denied', ch: ch.name, by: holder.name, on: holder.talkingIn && holder.talkingIn.name }); return; }
@@ -682,7 +712,7 @@ wss.on('connection', (ws, req) => {
       // "I want the floor as soon as it's free": joins the line, and is granted automatically when it's their turn.
       const ch = channels.get(String(msg.ch));
       if (!ch || !ch.members.has(client) || ch.talkers.has(client)) return;
-      if (isMuted(client, ch)) { sendTo(client, { type: 'muted', ch: ch.name }); return; }
+      if (isMuted(client, ch) || ruoli.accesso(client.user, ch.name) < 2) { sendTo(client, { type: 'muted', ch: ch.name }); return; }   // (tolta la voce, oppure un ruolo che qui puo' solo ascoltare)
       client.wantCodec = msg.codec === 'opus' ? 'opus' : 'pcm';
       unqueue(client); floorLine.push({ c: client, ch });                // one place in the shared line (asking again moves you to the channel you asked on)
       serveWaiters(); broadcastAir();
