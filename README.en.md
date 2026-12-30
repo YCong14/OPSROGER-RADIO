@@ -1,60 +1,80 @@
 <div align="center">
 
-<img src="immagini/sala-operativa-en.webp" width="100%" alt="OPSROGER Radio with channels on the left, the map in the middle and an operator talking">
+<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/BRM5%20MAPS-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="BRM5 maps on Google Drive"></a></p>
 
-# OPSROGER Radio
+<img src="immagini/operazione.webp" width="100%" alt="Example operation drawn with OPSROGER-TAK on the Sawang map">
 
-**The squad's operations room: radio and tactical map in one window.**
+# OPSROGER-TAK
+
+**The squad's shared tactical map: units, routes and plans, live for everyone.**
 
 <p>
-<a href="https://github.com/YCong14/OPSROGER-RADIO/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-RADIO?style=flat" alt="Stars"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-RADIO?style=flat" alt="License"></a>
-<a href="https://github.com/YCong14/OPSROGER-RADIO/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-RADIO?style=flat" alt="Last update"></a>
-<img src="https://img.shields.io/badge/Node.js-5fa04e?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js">
-<img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL">
+<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stars"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="License"></a>
+<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Last update"></a>
+<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
 </p>
 
-[Italiano](README.md) · **English** · [Setup](#setup) · [Credits](CREDITI.md) · [License](LICENSE)
+<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/OPEN%20THE%20MAP-1f6feb?style=for-the-badge" alt="Open the map"></a></p>
 
-Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. The map in the middle is [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK). Unofficial fan project for *Blackhawk Rescue Mission 5*.
+[Italiano](README.md) · **English** · [Setup](#setup) · [Credits](CREDITS.md) · [License](LICENSE)
+
+Based on [RO-TAK](https://github.com/rice-evans/RO-TAK) by rice-evans. Unofficial fan project for *Blackhawk Rescue Mission 5*.
 
 </div>
 
 ## Features
 
-- The OPSROGER-TAK map in the middle: hold **V** (or your own key) to talk, even while using the map
-- Preset channels: Command, Red, Orange, Blue, Green, Yellow, Air and Briefing room, plus any you create
-- One person at a time per channel, so squads never block each other
-- Channel busy? Your message is recorded and sent as soon as it clears
-- Walkie-talkie effect, light radio or clean voice: everyone picks how others sound
-- History and replay, per-person volume, voice activation
-- Accounts created by moderators, in Italian and English
+- Real-time rooms with a host, editors and five squads
+- American (MIL-STD-2525) and NATO (APP-6) symbols to drag onto the map
+- Operations with a briefing, objectives to tick off and an archive
+- Up to eight plans per room, and points of interest with descriptions
+- A log of who did what, with recovery of deleted marks
+- Ronograd and Sawang maps, plus your own
+- 3D terrain view
 
-## On the phone
+| Home page | 3D view of Ronograd |
+|---|---|
+| ![Home page](immagini/ingresso-en.jpg) | ![3D view of Ronograd](immagini/ronograd-3d.jpg) |
 
-![Sign-in, channels and map on a phone, in Italian](immagini/telefono.webp)
+## What it does not do
 
-It installs like an app. While you play on a PC, your phone is the walkie-talkie.
+- It does not touch the game: it is a separate web page that neither reads nor changes Roblox
+- It does not ask for an email or sign-up: rooms only need a name and the team code
+- Without the team code you can use it alone, but you cannot join rooms
 
-## What changed from Roger
+## What changed from RO-TAK
 
-Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, the OPSROGER-TAK map in the middle, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
+Added: Italian, squads, plans, operations, activity log, 3D view, side toolbar, edits that survive a lost connection, and access with a team code. Removed: Miro import. The code is split into one file per area.
 
 ## Setup
 
-You need free [Neon](https://neon.com) (database) and [Render](https://render.com) (server) accounts.
+You need a free [Supabase](https://supabase.com) account and static hosting, for example [Vercel](https://vercel.com). Without Supabase the app still works, but only for one person.
 
-1. Create a Neon project and copy its **connection string**.
-2. Create a Render **Web Service** from this repository: build `npm install`, start `npm start`, **Free** plan.
-3. In Render's **Environment Variables** set `DATABASE_URL`, `ADMIN_USER`, `ADMIN_PASSWORD`, `DATA_CAP_GB` = `4` and `IDLE_MINUTES` = `60`. Optional: `MAP_SITE`, the address of your own OPSROGER-TAK map.
+1. Create a Supabase project.
+2. Open `database/installazione.sql`, write your team code where indicated and run it in the SQL Editor.
+3. In `sito/config.js`, enter the project URL and the **publishable** key.
+4. Publish the `sito` folder. There is nothing to build.
 
-> **Never write** these values in the project files: only on Render.
+`database/aggiornamenti` holds the same steps separately, for updating an existing installation.
+
+| Folder or file | Contents |
+|---|---|
+| `sito` | The website |
+| `database/installazione.sql` | Full database setup |
+| `database/aggiornamenti` | Database updates, one by one |
+| `immagini` | Pictures for this page |
+
+> **Never publish** the SQL file with your team code in it, or the Supabase `sb_secret_` key.
 
 ## Known limits
 
-- On a PC the talk key works only while the page is in front, not while you play.
-- On iPhone the radio must stay open on screen.
-- The free server sleeps when nobody is connected: the first visit can take about a minute.
-- Voice is encrypted on its way to the server, but whoever runs it could technically listen.
+- Tested with only a few real users. The free Supabase plan limits messages per second.
+- Almost all Ronograd heights are estimates: only one was measured.
+- The Sawang grid position is approximate, about 50 metres.
+- The team code protects the rooms, but do not use it for confidential data.
 
-Code under the [MIT](LICENSE) license. See [CREDITI.md](CREDITI.md).
+## License
+
+Code under the [MIT](LICENSE) license. Game maps, emblems and names are excluded: see [CREDITS.md](CREDITS.md).

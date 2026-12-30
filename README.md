@@ -1,71 +1,73 @@
 <div align="center">
 
-<img src="immagini/sala-operativa.webp" width="100%" alt="OPSROGER Radio con i canali a sinistra, la mappa al centro e un operatore che parla">
+<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/MAPPE%20BRM5-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="Mappe BRM5 su Google Drive"></a></p>
 
-# OPSROGER Radio
+<img src="immagini/operazione.webp" width="100%" alt="Operazione d'esempio disegnata con OPSROGER-TAK sulla mappa di Sawang">
 
-**La sala operativa della squadra: radio e mappa tattica nella stessa finestra.**
+# OPSROGER-TAK
+
+**La mappa tattica condivisa della squadra: unità, percorsi e piani, in diretta per tutti.**
 
 <p>
-<a href="https://github.com/YCong14/OPSROGER-RADIO/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-RADIO?style=flat" alt="Stelle"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-RADIO?style=flat" alt="Licenza"></a>
-<a href="https://github.com/YCong14/OPSROGER-RADIO/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-RADIO?style=flat" alt="Ultimo aggiornamento"></a>
-<img src="https://img.shields.io/badge/Node.js-5fa04e?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js">
-<img src="https://img.shields.io/badge/PostgreSQL-4169e1?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL">
+<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stelle"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="Licenza"></a>
+<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Ultimo aggiornamento"></a>
+<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
 </p>
+
+<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/APRI%20LA%20MAPPA-1f6feb?style=for-the-badge" alt="Apri la mappa"></a></p>
 
 **Italiano** · [English](README.en.md) · [Installazione](#installazione) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
 
-Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Al centro c’è la mappa [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK). Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
+Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
 
 </div>
 
 ## Cosa fa
 
-- La mappa OPSROGER-TAK al centro della radio: tenendo premuto **V** (o il tasto scelto) si parla anche mentre si usa la mappa
-- Canali fissi: Comando, Rosso, Arancione, Blu, Verde, Giallo, Aria e Sala briefing, più quelli creati al momento
-- Una persona alla volta per canale: le squadre non si bloccano tra loro
-- Se il canale è occupato, il messaggio viene registrato e inviato appena si libera
-- Effetto walkie-talkie, radio leggera o voce pulita: ognuno sceglie come sentire gli altri
-- Tasto per parlare a scelta, valido anche sulla mappa
-- Cronologia e riascolto, volume di ogni persona, attivazione con la voce
-- Account creati dai moderatori, in italiano e inglese
+- Stanze in tempo reale con host, editor e cinque squadre
+- Simboli americani (MIL-STD-2525) e NATO (APP-6) da trascinare
+- Operazioni con briefing, obiettivi da spuntare e archivio
+- Fino a otto piani per stanza e punti d'interesse con descrizione
+- Registro di chi ha fatto cosa, con ripristino dei segni cancellati
+- Mappe di Ronograd e Sawang, più le proprie
+- Vista 3D del terreno
 
-## Sul telefono
+| Pagina iniziale | Vista 3D di Ronograd |
+|---|---|
+| ![Pagina iniziale](immagini/ingresso.jpg) | ![Vista 3D di Ronograd](immagini/ronograd-3d.jpg) |
 
-![Accesso, canali e mappa sul telefono](immagini/telefono.webp)
+## Cosa non fa
 
-Si installa come una app. Mentre si gioca al PC, il telefono fa da walkie-talkie.
+- Non tocca il gioco: è una pagina web separata, non legge e non modifica Roblox
+- Non chiede email né registrazione: per le stanze bastano un nome e il codice squadra
+- Senza codice squadra si può usare da soli, ma non entrare nelle stanze
 
-## Cosa è cambiato rispetto a Roger
+## Cosa è cambiato rispetto a RO-TAK
 
-Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, mappa al centro, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
+Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
 
 ## Installazione
 
-Servono un account gratuito su [Neon](https://neon.com) (database) e uno su [Render](https://render.com) (server).
+Serve un account gratuito su [Supabase](https://supabase.com) e uno spazio per siti statici, per esempio [Vercel](https://vercel.com). Senza Supabase l'app funziona lo stesso, ma solo da soli.
 
-1. Su Neon crea un progetto e copia la **connection string**.
-2. Su Render crea un **Web Service** collegato a questo progetto: build `npm install`, avvio `npm start`, piano **Free**.
-3. Nelle **Environment Variables** di Render inserisci:
+1. Crea un progetto Supabase.
+2. Apri `database/installazione.sql`, scrivi il codice della tua squadra dove indicato ed eseguilo nel SQL Editor.
+3. In `sito/config.js` metti l'indirizzo del progetto e la chiave **publishable**.
+4. Pubblica la cartella `sito`. Non c'è niente da compilare.
 
-| Nome | Valore |
-|---|---|
-| `DATABASE_URL` | la connection string di Neon |
-| `ADMIN_USER` | il nome utente del proprietario |
-| `ADMIN_PASSWORD` | una password lunga, usata solo qui |
-| `DATA_CAP_GB` | `4` |
-| `IDLE_MINUTES` | `60` |
-| `MAP_SITE` | facoltativo: indirizzo della vostra mappa OPSROGER-TAK |
+`database/aggiornamenti` contiene gli stessi passaggi separati, per chi aggiorna un'installazione esistente.
 
-> **Non scrivere mai** questi valori nei file del progetto: solo su Render.
+> **Non pubblicare mai** il file SQL con dentro il tuo codice squadra, né la chiave `sb_secret_` di Supabase.
 
 ## Limiti noti
 
-- Sul PC il tasto funziona solo con la pagina in primo piano, non mentre si gioca.
-- Su iPhone la radio deve restare aperta sullo schermo.
-- Il server gratuito va a riposo quando nessuno è collegato: il primo ingresso può richiedere circa un minuto.
-- La voce è protetta fino al server, ma chi lo gestisce potrebbe tecnicamente ascoltarla.
-- A `DATA_CAP_GB` la voce si ferma fino al mese dopo, per restare nei dati gratuiti.
+- Provato con pochi utenti reali. Il piano gratuito di Supabase limita i messaggi al secondo.
+- Le quote di Ronograd sono quasi tutte stime: una sola è misurata.
+- La posizione della griglia di Sawang è approssimativa, circa 50 metri.
+- Il codice squadra protegge le stanze, ma non va usato per dati riservati.
 
-Codice con licenza [MIT](LICENSE). Vedi [CREDITI.md](CREDITI.md).
+## Licenza
+
+Codice con licenza [MIT](LICENSE). Mappe, stemmi e nomi del gioco sono esclusi: vedi [CREDITI.md](CREDITI.md).
