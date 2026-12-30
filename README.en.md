@@ -28,7 +28,8 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | Feature | How it works |
 |---|---|
 | **Map in the middle** | Hold **V** (or your own key) and talk even while using the map |
-| **Squad channels** | Command, Red, Orange, Blue, Green, Yellow, Air and Briefing room, plus any moderators create |
+| **Roles** | HOST, Command, Squad leader, JTAC, Pilot and Member: everyone hears only what they need |
+| **Squad channels** | Red, Orange, Blue, Green and Yellow, with Command, Squad leaders, Air, All call and Briefing room, plus any moderators create |
 | **No talking over** | One person at a time per channel, so squads never block each other |
 | **Queued messages** | Channel busy? Your voice is recorded and sent as soon as it clears |
 | **Walkie-talkie effect** | Or light radio, or clean voice: everyone picks how others sound |
@@ -37,9 +38,11 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 
 ## Roles: who hears whom
 
+As in a real radio net, everyone hears and talks only where they need to. The server enforces the rules, so they can't be bypassed.
+
 | Role | Hears | Talks on |
 |---|---|---|
-| **HOST** (gold, runs the event) | Every channel | Every channel |
+| **HOST** | Every channel | Every channel |
 | **Command** | Every channel | Every channel |
 | **Squad leader** | Own squad, Squad leaders, Command | Own squad, Squad leaders, Command |
 | **JTAC** | Own squad, Command, Air | Own squad, Command, Air |
@@ -47,9 +50,44 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | **Member** | Own squad, plus Command after joining it | Own squad |
 | No role | Briefing room | Briefing room |
 
-Only moderators give roles, even during a match. The server enforces the rules. The **all call** from HOST and Command reaches everyone.
+The **Briefing room** is open to everyone and the **All call** reaches everyone.
 
-**Quick keys**, held down and changeable: **V** your channel, **B** Command, **N** Squad leaders, **H** Air, **G** all call.
+### What each role does
+
+- **HOST:** runs the event and stands out in gold. Hears everything, talks anywhere, can make the all call and goes first in the queue.
+- **Command:** leads the operation. Has the same channels as the HOST and comes right after them in the queue.
+- **Squad leader:** leads the squad of their colour. Reports to Command and talks to the other squad leaders without leaving their squad.
+- **JTAC:** stays with their squad and guides air support, talking to the pilots on Air.
+- **Pilot:** flies and stays in touch with Command and the JTAC. Does not hear the individual squads.
+- **Member:** talks with their squad. Can join Command only to listen.
+- **No role:** waits in the Briefing room until a moderator gives them a role.
+
+### How roles are given
+
+![The moderator panel with roles and squads](immagini/ruoli-en.webp)
+
+In **Moderate → People**, pick a role and a squad next to each name. The change applies at once, even during a match. Only moderators can do it, but being a moderator is separate: a moderator can play as a plain member.
+
+### Quick keys
+
+Hold one to talk on another channel without leaving your own. They work on the map too and can be changed in **Settings → Keys**. On a phone they are buttons.
+
+| Key | Talks on | For |
+|---|---|---|
+| **V** | Your own channel | Everyone |
+| **B** | Command | HOST, Command, Squad leader, JTAC, Pilot |
+| **N** | Squad leaders | HOST, Command, Squad leader |
+| **H** | Air | HOST, Command, JTAC, Pilot |
+| **G** | All call | HOST, Command |
+
+## What we have built
+
+- [x] **The base:** Roger in Italian and English, with our own look
+- [x] **The channels:** one per squad, plus Command, Squad leaders, Air, All call and Briefing room
+- [x] **The map in the centre:** [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK) inside the radio
+- [x] **The voice:** walkie-talkie effect, queued messages and replay
+- [x] **Roles:** who hears whom, quick keys and the all call
+- [ ] **Planned:** a test with the whole squad and audio tuning
 
 ## On the phone
 

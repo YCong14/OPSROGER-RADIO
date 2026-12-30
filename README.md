@@ -28,7 +28,8 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | Funzione | Come funziona |
 |---|---|
 | **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa |
-| **Canali delle squadre** | Comando, Rosso, Arancione, Blu, Verde, Giallo, Aria e Sala briefing, più quelli creati dai moderatori |
+| **Ruoli** | HOST, Comando, Caposquadra, JTAC, Pilota e Membro: ognuno sente solo ciò che gli serve |
+| **Canali delle squadre** | Rosso, Arancione, Blu, Verde e Giallo, con Comando, Capisquadra, Aria, Chiamata generale e Sala briefing, più quelli creati dai moderatori |
 | **Niente voci sovrapposte** | Una persona alla volta per canale: le squadre non si bloccano tra loro |
 | **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
 | **Effetto walkie-talkie** | Oppure radio leggera o voce pulita: ognuno sceglie come sentire gli altri |
@@ -37,9 +38,11 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 
 ## Ruoli: chi sente chi
 
+Come in una vera rete radio, ognuno sente e parla solo dove gli serve. Il server applica le regole, quindi non si possono aggirare.
+
 | Ruolo | Sente | Parla in |
 |---|---|---|
-| **HOST** (dorato, chi offre l'evento) | Tutti i canali | Tutti i canali |
+| **HOST** | Tutti i canali | Tutti i canali |
 | **Comando** | Tutti i canali | Tutti i canali |
 | **Caposquadra** | Sua squadra, Capisquadra, Comando | Sua squadra, Capisquadra, Comando |
 | **JTAC** | Sua squadra, Comando, Aria | Sua squadra, Comando, Aria |
@@ -47,9 +50,44 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | **Membro** | Sua squadra, più Comando se ci entra | Sua squadra |
 | Senza ruolo | Sala briefing | Sala briefing |
 
-I ruoli li danno solo i moderatori, anche durante una partita. Le regole le applica il server. La **chiamata generale** di HOST e Comando arriva a tutti.
+La **Sala briefing** è aperta a tutti e la **Chiamata generale** arriva a tutti.
 
-**Tasti rapidi**, da tenere premuti e modificabili: **V** proprio canale, **B** Comando, **N** Capisquadra, **H** Aria, **G** chiamata generale.
+### Cosa fa ogni ruolo
+
+- **HOST:** offre l'evento e si riconosce dal colore dorato. Sente tutto, parla ovunque, può fare la chiamata generale e in coda passa davanti a tutti.
+- **Comando:** guida l'operazione. Ha gli stessi canali dell'HOST e in coda viene subito dopo di lui.
+- **Caposquadra:** guida la squadra del suo colore. Riferisce al Comando e parla con i capisquadra degli altri colori senza lasciare la sua squadra.
+- **JTAC:** sta con la sua squadra e guida il supporto aereo, parlando con i piloti su Aria.
+- **Pilota:** vola e resta in contatto con Comando e JTAC. Non sente le singole squadre.
+- **Membro:** parla con la sua squadra. In Comando può entrare solo per ascoltare.
+- **Senza ruolo:** aspetta in Sala briefing che un moderatore gli dia un ruolo.
+
+### Come si danno i ruoli
+
+![Il pannello moderatori con ruoli e squadre](immagini/ruoli.webp)
+
+In **Modera → Persone** si scelgono ruolo e squadra accanto a ogni nome. La modifica vale subito, anche durante una partita. Lo possono fare solo i moderatori, ma essere moderatore è una cosa a parte: un moderatore può giocare come semplice membro.
+
+### Tasti rapidi
+
+Si tengono premuti per parlare su un altro canale senza lasciare il proprio. Funzionano anche sulla mappa e si cambiano in **Impostazioni → Tasti**. Sul telefono sono pulsanti.
+
+| Tasto | Parla su | Per chi |
+|---|---|---|
+| **V** | Il proprio canale | Tutti |
+| **B** | Comando | HOST, Comando, Caposquadra, JTAC, Pilota |
+| **N** | Capisquadra | HOST, Comando, Caposquadra |
+| **H** | Aria | HOST, Comando, JTAC, Pilota |
+| **G** | Chiamata generale | HOST, Comando |
+
+## Cosa abbiamo fatto
+
+- [x] **La base:** Roger in italiano e inglese, con la nostra grafica
+- [x] **I canali:** uno per squadra, più Comando, Capisquadra, Aria, Chiamata generale e Sala briefing
+- [x] **La mappa al centro:** [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK) dentro la radio
+- [x] **La voce:** effetto walkie-talkie, messaggi in coda e riascolto
+- [x] **I ruoli:** chi sente chi, tasti rapidi e chiamata generale
+- [ ] **In programma:** prova con tutta la squadra e regolazione dell'audio
 
 ## Sul telefono
 
