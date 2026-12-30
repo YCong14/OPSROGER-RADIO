@@ -1,73 +1,99 @@
 <div align="center">
 
-<p><a href="https://drive.google.com/drive/folders/1aNht4-3zNclrdiIk4wFi7Pp6pz-_BBuo"><img src="https://img.shields.io/badge/MAPPE%20BRM5-GOOGLE%20DRIVE-2ea44f?style=for-the-badge" alt="Mappe BRM5 su Google Drive"></a></p>
+<img src="immagini/banner.webp" width="100%" alt="OPSROGER-RADIO">
 
-<img src="immagini/operazione.webp" width="100%" alt="Operazione d'esempio disegnata con OPSROGER-TAK sulla mappa di Sawang">
-
-# OPSROGER-TAK
-
-**La mappa tattica condivisa della squadra: unità, percorsi e piani, in diretta per tutti.**
+**La sala operativa della squadra: radio e mappa tattica nella stessa finestra.**
 
 <p>
-<a href="https://github.com/YCong14/OPSROGER-TAK/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-TAK?style=flat" alt="Stelle"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-TAK?style=flat" alt="Licenza"></a>
-<a href="https://github.com/YCong14/OPSROGER-TAK/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-TAK?style=flat" alt="Ultimo aggiornamento"></a>
-<img src="https://img.shields.io/badge/JavaScript-f7df1e?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
-<img src="https://img.shields.io/badge/Supabase-3ecf8e?style=flat&logo=supabase&logoColor=white" alt="Supabase">
+<a href="https://github.com/YCong14/OPSROGER-TAK"><img src="https://img.shields.io/badge/VEDI-LA%20MAPPA-d4af5a?style=for-the-badge&labelColor=1c1c1a" alt="Vedi il progetto della mappa"></a>
+<a href="https://github.com/Coloseal/Roger"><img src="https://img.shields.io/badge/BASATA%20SU-ROGER-d4af5a?style=for-the-badge&labelColor=1c1c1a" alt="Roger"></a>
 </p>
 
-<p><a href="https://opsroger-tak.vercel.app"><img src="https://img.shields.io/badge/APRI%20LA%20MAPPA-1f6feb?style=for-the-badge" alt="Apri la mappa"></a></p>
+<p>
+<a href="https://github.com/YCong14/OPSROGER-RADIO/stargazers"><img src="https://img.shields.io/github/stars/YCong14/OPSROGER-RADIO?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Stelle"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/YCong14/OPSROGER-RADIO?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Licenza"></a>
+<a href="https://github.com/YCong14/OPSROGER-RADIO/commits"><img src="https://img.shields.io/github/last-commit/YCong14/OPSROGER-RADIO?style=flat-square&labelColor=1c1c1a&color=d4af5a" alt="Ultimo aggiornamento"></a>
+</p>
 
-**Italiano** · [English](README.en.md) · [Installazione](#installazione) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
+**Italiano** · [English](README.en.md) · [Crediti](CREDITI.md) · [Licenza](LICENSE)
 
-Basato su [RO-TAK](https://github.com/rice-evans/RO-TAK) di rice-evans. Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
+Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fan per *Blackhawk Rescue Mission 5*, non ufficiale.
 
 </div>
 
+![La sala operativa: canali, mappa e un operatore che parla](immagini/sala-operativa.webp)
+
 ## Cosa fa
 
-- Stanze in tempo reale con host, editor e cinque squadre
-- Simboli americani (MIL-STD-2525) e NATO (APP-6) da trascinare
-- Operazioni con briefing, obiettivi da spuntare e archivio
-- Fino a otto piani per stanza e punti d'interesse con descrizione
-- Registro di chi ha fatto cosa, con ripristino dei segni cancellati
-- Mappe di Ronograd e Sawang, più le proprie
-- Vista 3D del terreno
-
-| Pagina iniziale | Vista 3D di Ronograd |
+| Funzione | Come funziona |
 |---|---|
-| ![Pagina iniziale](immagini/ingresso.jpg) | ![Vista 3D di Ronograd](immagini/ronograd-3d.jpg) |
+| **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa |
+| **Canali delle squadre** | Comando, Rosso, Arancione, Blu, Verde, Giallo, Aria e Sala briefing, più quelli creati al momento |
+| **Niente voci sovrapposte** | Una persona alla volta per canale: le squadre non si bloccano tra loro |
+| **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
+| **Effetto walkie-talkie** | Oppure radio leggera o voce pulita: ognuno sceglie come sentire gli altri |
+| **Riascolto** | Cronologia dei messaggi e volume regolabile per ogni persona |
+| **Account** | Creati dai moderatori, in italiano e inglese |
 
-## Cosa non fa
+## Sul telefono
 
-- Non tocca il gioco: è una pagina web separata, non legge e non modifica Roblox
-- Non chiede email né registrazione: per le stanze bastano un nome e il codice squadra
-- Senza codice squadra si può usare da soli, ma non entrare nelle stanze
+![Accesso, canali e mappa sul telefono](immagini/telefono.webp)
 
-## Cosa è cambiato rispetto a RO-TAK
+Si installa come una app. Mentre si gioca al PC, il telefono fa da walkie-talkie.
 
-Aggiunti: italiano, squadre, piani, operazioni, registro delle attività, vista 3D, barra degli strumenti laterale, modifiche che non si perdono senza rete e accesso con codice squadra. Tolta l'importazione da Miro. Il codice è diviso in file per area.
+## Due strumenti, una sala operativa
 
-## Installazione
+| [**OPSROGER-TAK**](https://github.com/YCong14/OPSROGER-TAK)<br>La mappa tattica condivisa | **OPSROGER Radio** (sei qui)<br>La radio, con la mappa al centro |
+|:---:|:---:|
 
-Serve un account gratuito su [Supabase](https://supabase.com) e uno spazio per siti statici, per esempio [Vercel](https://vercel.com). Senza Supabase l'app funziona lo stesso, ma solo da soli.
+Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla senza lasciarla.
 
-1. Crea un progetto Supabase.
-2. Apri `database/installazione.sql`, scrivi il codice della tua squadra dove indicato ed eseguilo nel SQL Editor.
-3. In `sito/config.js` metti l'indirizzo del progetto e la chiave **publishable**.
-4. Pubblica la cartella `sito`. Non c'è niente da compilare.
+## Per saperne di più
 
-`database/aggiornamenti` contiene gli stessi passaggi separati, per chi aggiorna un'installazione esistente.
+<details>
+<summary><b>Cosa è cambiato rispetto a Roger</b></summary>
+<br>
 
-> **Non pubblicare mai** il file SQL con dentro il tuo codice squadra, né la chiave `sb_secret_` di Supabase.
+Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, mappa al centro, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
 
-## Limiti noti
+</details>
 
-- Provato con pochi utenti reali. Il piano gratuito di Supabase limita i messaggi al secondo.
-- Le quote di Ronograd sono quasi tutte stime: una sola è misurata.
-- La posizione della griglia di Sawang è approssimativa, circa 50 metri.
-- Il codice squadra protegge le stanze, ma non va usato per dati riservati.
+<details>
+<summary><b>Installazione</b></summary>
+<br>
+
+Servono un account gratuito su [Neon](https://neon.com) (database) e uno su [Render](https://render.com) (server).
+
+1. Su Neon crea un progetto e copia la **connection string**.
+2. Su Render crea un **Web Service** collegato a questo progetto: build `npm install`, avvio `npm start`, piano **Free**.
+3. Nelle **Environment Variables** di Render inserisci:
+
+| Nome | Valore |
+|---|---|
+| `DATABASE_URL` | la connection string di Neon |
+| `ADMIN_USER` | il nome utente del proprietario |
+| `ADMIN_PASSWORD` | una password lunga, usata solo qui |
+| `DATA_CAP_GB` | `4` |
+| `IDLE_MINUTES` | `60` |
+| `MAP_SITE` | facoltativo: indirizzo della vostra mappa OPSROGER-TAK |
+
+> **Non scrivere mai** questi valori nei file del progetto: solo su Render.
+
+</details>
+
+<details>
+<summary><b>Limiti noti</b></summary>
+<br>
+
+- Sul PC il tasto funziona solo con la pagina in primo piano, non mentre si gioca.
+- Su iPhone la radio deve restare aperta sullo schermo.
+- Il server gratuito va a riposo quando nessuno è collegato: il primo ingresso può richiedere circa un minuto.
+- La voce è protetta fino al server, ma chi lo gestisce potrebbe tecnicamente ascoltarla.
+- A `DATA_CAP_GB` la voce si ferma fino al mese dopo, per restare nei dati gratuiti.
+- Con gli auricolari Bluetooth la voce può uscire a scatti: meglio parlare da un altro microfono.
+
+</details>
 
 ## Licenza
 
-Codice con licenza [MIT](LICENSE). Mappe, stemmi e nomi del gioco sono esclusi: vedi [CREDITI.md](CREDITI.md).
+Codice con licenza [MIT](LICENSE). Vedi [CREDITI.md](CREDITI.md).
