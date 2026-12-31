@@ -295,6 +295,7 @@
   #txch::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 3px; background: var(--q, var(--faint)); vertical-align: 2px; }
   #mapBox { display: none; position: relative; min-width: 0; min-height: 0; background: #0a0a0a; } #mapBox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   #mapBox .mapwait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 14px; }
+  #mapBtn { position: relative; } #mapN { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #d4af5a; color: #111; font-size: 11px; line-height: 18px; text-align: center; } #mapN.hidden { display: none; }
   #mapBtn.on { background: var(--t-accent); color: var(--accent); }
   @media (min-width: 860px) {
     body.hasmap:has(#app[data-page=home]:not(.hidden))::before { opacity: 0; }
@@ -383,7 +384,7 @@
   <header>
     <img class="crest" src="/unidb.webp" alt=""><span class="brand" data-noi18n>OPSROGER Radio</span>
     <div class="me"><span class="dot" id="conn"></span><span id="meName"></span><span class="rolebadge hidden" id="meRole"></span><span id="meOp" class="tg op hidden" data-noi18n></span></div>
-    <button class="icb hidden" id="mapBtn" type="button" title="Show or hide the map" aria-pressed="false"><svg class="ic"><use href="#i-map"/></svg><span class="tx">Map</span></button>
+    <button class="icb hidden" id="mapBtn" type="button" title="Show or hide the map" aria-pressed="false"><svg class="ic"><use href="#i-map"/></svg><span class="tx">Map</span><b id="mapN" class="hidden" data-noi18n></b></button>
     <button class="icb hidden" id="adminBtn" type="button" title="Moderator panel" aria-label="Moderator panel"><svg class="ic"><use href="#i-shield"/></svg><span class="tx">Moderate</span></button>
     <button class="icb" id="histBtn" type="button" title="Message history" aria-label="Message history"><svg class="ic"><use href="#i-clock"/></svg><span class="tx">History</span></button>
     <button class="icb" id="gear" type="button" title="Settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg><span class="tx">Settings</span></button>
@@ -713,7 +714,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-5';
+  const PAGE_VER = 'opsr-6';
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a' };
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member']], OP_LABEL = Object.fromEntries(OPS), NEEDS_SQUAD = ['capo', 'jtac', 'membro'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -1260,7 +1261,7 @@
     if (!keepToken) { token = ''; store.set('tok', ''); }
     if (ws) { try { ws.close(); } catch {} }
     stopHistory(); cancelOutboxQuiet(); txAbort();
-    me = null; chState = []; ptt = 'idle'; held = false; queue = []; joined = new Set(joined);
+    me = null; sigs.clear(); tellSigs(true); chState = []; ptt = 'idle'; held = false; queue = []; joined = new Set(joined);
     adminData = null; adTab = 'people'; adSearch = '';                      // the next person to sign in starts with a clean admin panel
     $('credModal').classList.add('hidden'); $('credList').replaceChildren(); $('credModal').dataset.text = '';
     nav.stack = [{ p: 'home' }]; nav.i = 0; applyPage();
@@ -1329,9 +1330,10 @@
         if (!joined.has(tx) || right(tx) < 2 || (m.by && was !== JSON.stringify(myOp))) tx = autoCh[0] || '';
         if (m.by && was !== JSON.stringify(myOp)) { order = [...autoCh]; store.set('order2', order); }
         if (ptt !== 'idle' && right(airCh()) < 2) pttUp();
-        store.set('joined2', [...joined]); store.set('tx2', tx); tellMap();
+        store.set('joined2', [...joined]); store.set('tx2', tx); tellMap(); tellSigs(true);
         if (!first && was !== JSON.stringify(myOp)) toast(myOp.role ? `${m.by} gave you a role: ${opText(myOp)}.` : `${m.by} removed your role.`, 'info');
         renderQuickKeys(); render();
+      } else if (m.type.startsWith('sig')) { onSig(m);
       } else if (m.type === 'join_denied' && (m.reason === 'role' || m.reason === 'create')) {
         joined.delete(m.ch); if (tx === m.ch) tx = autoCh[0] || ''; store.set('joined2', [...joined]); store.set('tx2', tx);
         if (m.reason === 'role') toast(`Your role can't join ${m.ch}.`); render();      // (un canale creato da un moderatore che nel frattempo si e' chiuso: niente avviso)
@@ -1583,6 +1585,23 @@
   // La mappa al centro. Mentre si usa la mappa i tasti arrivano a lei: tenendo premuto V, lei avvisa la radio (js/ponte.js in OPSROGER-TAK).
   let mapUrl = '', mapFrame = null;
   const tellMap = () => { if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'tasto', code: cfg.key, altri: quickNow().map((n) => quickKey(n).c) }, mapUrl); };
+  // I simboli militari sulla mappa: li tiene il server della radio (lib/segnali.js), qui passano alla mappa e tornano indietro.
+  const sigs = new Map(); let sigSkew = 0;
+  const commands = () => myOp && (myOp.role === 'host' || myOp.role === 'comando');
+  function tellSigs(first) {
+    const n = me && commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length : 0; $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
+    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && myOp && myOp.role) || '', list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first }, mapUrl);
+  }
+  const SIG_ERR = { role: 'Your role cannot do that on the map.', gone: 'That symbol is no longer there.', many: 'Too many reports waiting. Wait for Command.', full: 'Too many symbols on the map. Remove some first.', bad: 'The map could not send that symbol.' };
+  function onSig(m) {
+    if (m.now) sigSkew = m.now - Date.now();
+    if (m.type === 'sigs') { sigs.clear(); for (const s of m.list) sigs.set(s.id, s); return tellSigs(true); }
+    if (m.type === 'sig') { sigs.set(m.s.id, m.s); return tellSigs(); }
+    if (m.type === 'sig_del') { sigs.delete(m.id); return tellSigs(); }
+    if (m.type === 'sig_err') return toast(SIG_ERR[m.why] || SIG_ERR.bad);
+    if (m.kind === 'new') { if (!m.mine) { toast(`${m.from} reports a contact. Check it on the map.`, 'info'); if (!selfDeaf) SOUNDS.ding(); } }
+    else if (m.mine) { if (m.kind === 'ok') { toast(`${m.by} confirmed your report.`, 'info'); if (!selfDeaf) SOUNDS.blip(); } else { toast(`${m.by} rejected your report: ${m.why || 'no reason given'}.`); if (!selfDeaf) SOUNDS.low(); } }
+  }
   function showMap(on, save) {
     on = !!(on && mapUrl); document.body.classList.toggle('hasmap', on); $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on);
     if (save) store.set('map', on);
@@ -1591,7 +1610,8 @@
   $('mapBtn').onclick = () => { const on = !document.body.classList.contains('hasmap'); if (on || basePage().p === 'home') showMap(on, true); if (basePage().p !== 'home') { showMap(true, true); go({ p: 'home' }); } };
   window.addEventListener('message', (e) => {
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== mapUrl || !e.data) return;
-    if (e.data.opsr === 'ciao') return tellMap();                 // la mappa si e' aperta: le dico qual e' il tasto
+    if (e.data.opsr === 'sig' && me) { const { act, id, map, x, y, sidc, std, n, sure, note, why } = e.data; return send({ type: 'sig', act, id, map, x, y, sidc, std, n, sure, note, why }); }
+    if (e.data.opsr === 'ciao') { tellSigs(true); return tellMap(); }                 // la mappa si e' aperta: le dico qual e' il tasto
     if (e.data.opsr !== 'ptt' || !me) return;
 talkKey(e.data.code || cfg.key, !!e.data.down);
   });

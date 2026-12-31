@@ -16,6 +16,7 @@
   const D = {
     'Push-to-talk radio for your squad.': 'La radio della squadra: premi e parla.',
     "This server isn't set up yet: there is no owner account. The owner needs to set ADMIN_USER and ADMIN_PASSWORD on the host.": 'Il server non è ancora configurato: manca il proprietario. Vanno impostati ADMIN_USER e ADMIN_PASSWORD sul server.',
+    'Your role cannot do that on the map.': 'Con il tuo ruolo non puoi farlo sulla mappa.', 'That symbol is no longer there.': 'Quel simbolo non c’è più.', 'Too many reports waiting. Wait for Command.': 'Troppe segnalazioni in attesa. Aspetta il Comando.', 'Too many symbols on the map. Remove some first.': 'Troppi simboli sulla mappa. Prima togline qualcuno.', 'The map could not send that symbol.': 'La mappa non è riuscita a inviare il simbolo.',
     'Welcome back': 'Bentornato', 'Callsign others will see': 'Nominativo che vedranno gli altri', 'Join': 'Entra', 'Use a different account': 'Usa un altro account',
     'Username': 'Nome utente', 'Password': 'Password', 'Sign in': 'Accedi',
     'A moderator gives you your account. Voice is encrypted on its way to the {R} server, but not end to end.': "L'account te lo dà un moderatore. La voce è protetta fino al server, ma chi gestisce il server potrebbe tecnicamente ascoltarla.",
@@ -116,6 +117,8 @@
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const who = (w) => (w === 'A moderator' ? 'Un moderatore' : w);
   const X = [
+    [/^(.+) reports a contact\. Check it on the map\.$/, '$1 segnala un contatto. Verificalo sulla mappa.'], [/^(.+) confirmed your report\.$/, '$1 ha confermato la tua segnalazione.'],
+    [/^(.+) rejected your report: Not confirmed\.$/, '$1 ha rifiutato la tua segnalazione: non confermato.'], [/^(.+) rejected your report: Wrong position\.$/, '$1 ha rifiutato la tua segnalazione: posizione sbagliata.'], [/^(.+) rejected your report: Already reported\.$/, '$1 ha rifiutato la tua segnalazione: già segnalato.'], [/^(.+) rejected your report: (.+)\.$/, '$1 ha rifiutato la tua segnalazione.'],
     [/^(.+) gave you a role: (.+)\.$/, '$1 ti ha dato un ruolo: $2.'], [/^(.+) removed your role\.$/, '$1 ti ha tolto il ruolo.'], [/^Your role can't join (.+)\.$/, 'Con il tuo ruolo non puoi entrare in $1.'], [/^You can only listen on (.+)\.$/, 'In $1 puoi solo ascoltare.'], [/^Hold to talk on (.+)$/, 'Tieni premuto per parlare su $1'],
     [/^(\d+) min ago$/, '$1 min fa'], [/^(\d+) h ago$/, '$1 h fa'], [/^(-?\d+) s left$/, 'ancora $1 s'], [/^(\d+) online$/, '$1 collegati'], [/^(\d+) on (.+)$/, '$1 su $2'], [/^(\d+) person here$/, '$1 persona'], [/^(\d+) people here$/, '$1 persone'],
     [/^(Hold|Tap) (.+) to talk\. While you play.*$/, (m, v, k) => cap(verb(v)) + ' ' + key(k) + ' per parlare. Mentre giochi usa il telefono come radio: sul computer il tasto funziona solo con questa pagina davanti.'],
