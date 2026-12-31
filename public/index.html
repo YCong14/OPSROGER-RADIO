@@ -315,6 +315,29 @@
   body:has(#login:not(.hidden))::before { opacity: .045; }
   @media (max-width: 559px) { header .rolebadge { display: none; } }
 
+  /* ---- piu' spazio alla mappa: i comandi della radio stanno in una riga sola ---- */
+  #largaBtn { display: none; }
+  @media (min-width: 860px) {
+    body.hasmap #app { grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; grid-template-areas: "head head" "strips strips" "side nav" "side page" "people page" "talk talk"; }
+    body.hasmap header { padding: 5px 12px 5px 16px; } body.hasmap header .crest { width: 28px; } body.hasmap header .icb { height: 36px; } body.hasmap #largaBtn { display: flex; } body.hasmap #largaBtn.on { background: var(--t-accent); color: var(--accent); }
+    body.hasmap .console { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #0a0a0a; }
+    body.hasmap .txline { flex: 0 0 212px; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; } body.hasmap #txch { font-size: 17px; max-width: 100%; } body.hasmap #txch::before { margin-right: 8px; } body.hasmap #status { font-size: 13px; }
+    body.hasmap .pttrow { display: contents; } body.hasmap #txdesc, body.hasmap .hintrow { display: none; }
+    body.hasmap #bar, body.hasmap.touch #bar { order: 1; height: 50px; border-radius: 14px; flex: 1 1 200px; } body.hasmap #barMain { font-size: 16.5px; } body.hasmap #barSub { font-size: 12px; } body.hasmap #barTime { top: 50%; translate: 0 -50%; right: 14px; } body.hasmap.touch #bar .ic { display: none; }
+    body.hasmap #quick { order: 2; margin: 0; flex: 0 1 auto; gap: 6px; } body.hasmap #quick button { height: 50px; flex: 0 1 auto; padding: 0 12px; font-size: 13px; }
+    body.hasmap #replay, body.hasmap #deafBtn { order: 3; width: 58px; height: 50px; border-radius: 14px; font-size: 11px; gap: 2px; } body.hasmap #replay .ic, body.hasmap #deafBtn .ic { width: 18px; height: 18px; }
+    body.hasmap #rx, body.hasmap .outbox { position: absolute; left: 50%; translate: -50% 0; bottom: 100%; margin: 0 0 8px; min-height: 0; z-index: 3; max-width: calc(100% - 24px); pointer-events: none; } body.hasmap #rx:empty { display: none; } body.hasmap .outbox { left: auto; right: 12px; translate: none; pointer-events: auto; } body.hasmap #rx span { box-shadow: 0 2px 12px rgba(0,0,0,.6); }
+    body.hasmap .chs { padding: 4px 8px 10px; } body.hasmap .ch { min-height: 46px; padding: 4px 6px; gap: 9px; } body.hasmap .rosterbox { max-height: 150px; padding: 2px 8px 6px; border-right: 1px solid var(--line); } body.hasmap #roster li { min-height: 38px; padding: 0 6px; gap: 9px; } body.hasmap #roster .av, body.hasmap #roster li.talk .av { width: 28px; height: 28px; }
+    body.hasmap #misBar { padding: 4px 12px 4px 16px; } body.hasmap #misBar .ghost { height: 30px; } body.hasmap .misA { margin: 5px 12px; padding: 6px 6px 6px 14px; } body.hasmap .btnO { height: 34px; }
+    /* mappa larga: via anche la colonna dei canali */
+    body.hasmap.larga #app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "strips" "nav" "page" "talk"; grid-template-rows: auto auto auto minmax(0, 1fr) auto; } body.hasmap.larga .chs, body.hasmap.larga .rosterbox { display: none; }
+  }
+  @media (min-width: 860px) and (max-width: 1180px) { body.hasmap .txline { flex-basis: 150px; } body.hasmap #bar, body.hasmap.touch #bar { flex: 1 0 236px; } body.hasmap #quick { min-width: 0; } body.hasmap #quick kbd { display: none; } body.hasmap #quick button { padding: 0 9px; min-width: 44px; flex-shrink: 1; } }
+  @media (max-width: 859px) {
+    body.hasmap #app[data-page=home] .console { padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); } body.hasmap #app[data-page=home] #txch { font-size: 16px; } body.hasmap #app[data-page=home] #status { font-size: 13px; } body.hasmap #app[data-page=home] .pttrow { margin-top: 5px; } body.hasmap #app[data-page=home] #bar { height: 60px; border-radius: 16px; } body.hasmap #app[data-page=home] #barMain { font-size: 18px; } body.hasmap #app[data-page=home] :is(#replay, #deafBtn) { width: 56px; border-radius: 16px; font-size: 11px; } body.hasmap #app[data-page=home] #quick { margin-top: 6px; } body.hasmap #app[data-page=home] #quick button { height: 42px; } body.hasmap #app[data-page=home] #rx { margin-top: 4px; min-height: 0; }
+    body.hasmap #misBar { padding: 4px 10px; } body.hasmap #misBar .ghost { height: 36px; padding: 0 10px; }
+  }
+
   /* ---- la missione (missione.js) ---- */
   #misBar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 7px 20px; border-bottom: 1px solid var(--line); font-size: 14px; } #misBar.hidden { display: none; } #misBar.on { background: color-mix(in srgb, var(--accent) 8%, transparent); } #misBar .misS { flex: 1; }
   .misT { font: 600 17px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--accent); letter-spacing: .02em; } .misN { color: var(--text); font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .misV { padding: 3px 9px; border-radius: 7px; background: var(--t-accent); color: var(--accent); font-size: 12.5px; font-weight: 600; }
@@ -340,6 +363,7 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.500 6.500v13.500L9 17.500l6 2.500 5.500-2.500V4L15 6.500zM9 4v13.500M15 6.500V20"/></symbol>
+<symbol id="i-wide" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
 <symbol id="i-radio" viewBox="0 0 24 24"><path d="M8.500 7.500V2.500M8 7.500h8a1.5 1.5 0 0 1 1.5 1.500v11a1.5 1.5 0 0 1-1.5 1.500H8A1.5 1.500 0 0 1 6.500 20V9A1.5 1.500 0 0 1 8 7.500zM9.500 11h5M9.500 14h5M10.500 18h3"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.4-3.4 2.9-5.4 6.2-5.4s5.8 2 6.2 5.400M15.5 4.900a3.4 3.4 0 0 1 0 6.200M17.8 14.500c2 .8 3.2 2.5 3.5 5"/></symbol>
@@ -401,6 +425,7 @@
     <img class="crest" src="/unidb.webp" alt=""><span class="brand" data-noi18n>OPSROGER Radio</span>
     <div class="me"><span class="dot" id="conn"></span><span id="meName"></span><span class="rolebadge hidden" id="meRole"></span><span id="meOp" class="tg op hidden" data-noi18n></span></div>
     <button class="icb hidden" id="mapBtn" type="button" title="Show or hide the map" aria-pressed="false"><svg class="ic"><use href="#i-map"/></svg><span class="tx">Map</span><b id="mapN" class="hidden" data-noi18n></b></button>
+    <button class="icb" id="largaBtn" type="button" title="Hide the channels and make the map wider" aria-label="Wide map" aria-pressed="false"><svg class="ic"><use href="#i-wide"/></svg><span class="tx">Wide map</span></button>
     <button class="icb hidden" id="adminBtn" type="button" title="Moderator panel" aria-label="Moderator panel"><svg class="ic"><use href="#i-shield"/></svg><span class="tx">Moderate</span></button>
     <button class="icb" id="histBtn" type="button" title="Message history" aria-label="Message history"><svg class="ic"><use href="#i-clock"/></svg><span class="tx">History</span></button>
     <button class="icb" id="gear" type="button" title="Settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg><span class="tx">Settings</span></button>
@@ -731,7 +756,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-7';
+  const PAGE_VER = 'opsr-8';
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a' };
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = Object.fromEntries(OPS), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -1627,6 +1652,7 @@
     if (save) store.set('map', on);
     if (on && !mapFrame) { mapFrame = document.createElement('iframe'); mapFrame.title = 'OPSROGER-TAK'; mapFrame.allow = 'clipboard-write; fullscreen'; mapFrame.src = mapUrl + '/'; $('mapBox').append(mapFrame); }
   }
+  const larga = (on) => { document.body.classList.toggle('larga', on); $('largaBtn').classList.toggle('on', on); $('largaBtn').setAttribute('aria-pressed', on); }; larga(!!store.get('larga', false)); $('largaBtn').onclick = () => { const on = !document.body.classList.contains('larga'); store.set('larga', on); larga(on); };
   $('mapBtn').onclick = () => { const on = !document.body.classList.contains('hasmap'); if (on || basePage().p === 'home') showMap(on, true); if (basePage().p !== 'home') { showMap(true, true); go({ p: 'home' }); } };
   window.addEventListener('message', (e) => {
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== mapUrl || !e.data) return;
