@@ -27,7 +27,7 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 
 | Feature | How it works |
 |---|---|
-| **Map in the middle** | Hold **V** (or your own key) and talk even while using the map |
+| **Map in the middle** | Hold **V** (or your own key) and talk even while using the map. **Wide map** hides the channels |
 | **Roles** | HOST, Command, Squad leader, JTAC, Pilot and Member: everyone hears only what they need |
 | **Verified symbols** | The JTAC reports an enemy on the map, Command confirms, and only then every squad sees it |
 | **Mission** | A clock for everyone, air support, squad status and a final report |

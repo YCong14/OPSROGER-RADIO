@@ -27,7 +27,7 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 
 | Funzione | Come funziona |
 |---|---|
-| **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa |
+| **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa. **Mappa larga** nasconde i canali |
 | **Ruoli** | HOST, Comando, Caposquadra, JTAC, Pilota e Membro: ognuno sente solo ciò che gli serve |
 | **Simboli verificati** | Il JTAC segnala un nemico sulla mappa, il Comando conferma e solo allora lo vedono tutte le squadre |
 | **Missione** | Cronometro per tutti, supporto aereo, stato delle squadre e resoconto finale |
