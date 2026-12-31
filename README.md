@@ -50,6 +50,7 @@ Come in una vera rete radio, ognuno sente e parla solo dove gli serve. Il server
 | **Caposquadra** | Sua squadra, Capisquadra, Comando | Sua squadra, Capisquadra, Comando |
 | **JTAC** | Sua squadra, Comando, Aria | Sua squadra, Comando, Aria |
 | **Pilota** | Aria, Comando | Aria, Comando |
+| **Copilota, Mitragliere** | Interfono, Aria, Comando | Interfono, Aria, Comando |
 | **Membro** | Sua squadra, più Comando se ci entra | Sua squadra |
 | Senza ruolo | Sala briefing | Sala briefing |
 
@@ -84,9 +85,10 @@ Passando il mouse su un simbolo si legge cosa significa, chi l'ha messo e quanti
 - **Supporto aereo:** il JTAC chiede, il Comando autorizza, il Pilota attacca, il JTAC riferisce l'esito. Tutti vedono il contorno rosso **CAUTION**. Se l'attacco viene annullato, il Pilota sente "Abort, Abort". Se il bersaglio si sposta sente "Target moved, Retarget" e deve confermare la nuova posizione prima di attaccare.
 - **Stato delle squadre:** ogni caposquadra comunica uomini, feriti e munizioni in verde, giallo o rosso.
 - **Vice HOST, Vice Comando e Vice caposquadra:** sentono gli stessi canali del titolare e subentrano se cade di linea per 10 secondi, dopo aver confermato.
-- **Fine missione:** due conferme, poi la mappa si azzera e tutti ricevono il resoconto, da copiare su Discord o scaricare. Registra le azioni, mai le voci.
+- **Equipaggi:** un Pilota invita fino a tre Piloti o Membri come copilota o mitragliere. Il copilota risponde agli attacchi e prende i comandi se il Pilota cade di linea. Ogni equipaggio ha il suo **Interfono**, che HOST e Comando possono ascoltare.
+- **Fine missione:** due conferme, poi la mappa si azzera e tutti ricevono il resoconto, da copiare per Discord, da copiare per un documento o da scaricare in Word (.docx). Registra chi entra e chi esce e le azioni di ciascuno, mai le voci.
 
-L'HOST può spegnere supporto aereo e rapporti in **Opzioni**.
+L'HOST può spegnere supporto aereo e rapporti in **Opzioni** e cambiare i ruoli di gioco in **Ruoli**, senza toccare account e password.
 
 ![Stato delle squadre e resoconto](immagini/rapporti.webp)
 
@@ -107,6 +109,7 @@ Si tengono premuti per parlare su un altro canale senza lasciare il proprio. Fun
 | **N** | Capisquadra | HOST, Comando, Caposquadra |
 | **H** | Aria | HOST, Comando, JTAC, Pilota |
 | **G** | Chiamata generale | HOST, Comando |
+| **J** | Interfono | Pilota con un equipaggio |
 
 ## Cosa abbiamo fatto
 
@@ -116,7 +119,7 @@ Si tengono premuti per parlare su un altro canale senza lasciare il proprio. Fun
 - [x] **La voce:** effetto walkie-talkie, messaggi in coda e riascolto
 - [x] **I ruoli:** chi sente chi, tasti rapidi e chiamata generale
 - [x] **I simboli verificati:** il JTAC segnala, il Comando conferma
-- [x] **La missione:** supporto aereo, stato delle squadre, vice e resoconto
+- [x] **La missione:** supporto aereo, equipaggi con interfono, stato delle squadre, vice e resoconto
 - [ ] **In programma:** prova con tutta la squadra e regolazione dell'audio
 
 ## Sul telefono

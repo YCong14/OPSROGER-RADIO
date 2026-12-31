@@ -284,11 +284,14 @@ const segnali = new Segnali({
 // ---- la missione (lib/missione.js): orologio, vice, supporto aereo, rapporti, resoconto ----
 const missione = new Missione({
   segnali,
-  online: () => authed().map((c) => ({ user: c.user, name: c.name })),
+  online: () => authed().map((c) => ({ id: c.id, user: c.user, name: c.name })),
   cambiato: () => { for (const c of authed()) mandaMissione(c); },
   avvisa: (chi, m) => { for (const c of authed()) if (chi(c.user)) sendTo(c, { type: 'mis_news', ...m }); },
   ruolo: (id) => { for (const c of authed()) if (c.user.id === id) applyOp(c); broadcastState(); },
   salva: (k, t) => store.setMeta(k, t),
+  daRuolo: async (actor, nome, id, role, squad) => {
+    try { const r = await accounts.daRuolo(actor, id, role, squad); if (!r.ok) return; missione.ruoloCambiato(id, { user: actor, name: nome }); for (const c of authed()) if (c.user.id === id) applyOp(c, nome); broadcastState(); notifyStaff({ type: 'admin_changed' }); } catch (e) { console.error('role save failed:', e.message); }
+  },
 });
 const mandaMissione = (c) => sendTo(c, { type: 'mis', m: missione.vista(c.user), now: Date.now() });
 const mandaSegnali = (c) => sendTo(c, { type: 'sigs', list: segnali.per(c.user), now: Date.now() });
@@ -300,7 +303,8 @@ function applyOp(client, changedBy) {
     if (!a || (changedBy && !auto.includes(ch.name) && ch.isDefault && ch.name !== TEST_CHANNEL)) { leaveChannel(client, ch); continue; }
     if (a < 2) { unqueue(client, ch); if (ch.talkers.has(client)) { releaseFloor(ch, client); sendTo(client, { type: 'timeout', ch: ch.name }); } }
   }
-  const rights = {}; for (const ch of channels.values()) if (ch.isDefault) rights[ch.name] = ruoli.accesso(u, ch.name);
+  for (const n of auto) if (n.startsWith(ruoli.INTERFONO)) getChannel(n, false, 'Aircraft crew. Command can listen');
+  const rights = {}; for (const ch of channels.values()) if (ch.isDefault || auto.includes(ch.name)) rights[ch.name] = ruoli.accesso(u, ch.name);
   sendTo(client, { type: 'op', op: ruoli.di(u), auto, rights, other: ruoli.accesso(u, '#'), by: changedBy || undefined });
   for (const n of auto) { const ch = channels.get(n); if (ch && !client.channels.has(ch)) enterChannel(client, ch); }
   mandaMissione(client); mandaSegnali(client);                                            // con il ruolo cambia anche quali simboli si possono vedere
@@ -311,7 +315,9 @@ function leaveChannel(client, ch) {
   releaseFloor(ch, client);
   ch.members.delete(client);
   client.channels.delete(ch);
-  if (!ch.isDefault && ch.members.size === 0) channels.delete(ch.name);
+  // Quando a bordo non c'e' piu' nessuno l'interfono si chiude, anche se qualcuno lo sta ascoltando.
+  if (ch.name.startsWith(ruoli.INTERFONO) && ch.members.size && ![...ch.members].some((c) => ruoli.accesso(c.user, ch.name) === 2)) { for (const c of [...ch.members]) { ch.members.delete(c); c.channels.delete(ch); } }
+  if (!ch.isDefault && ch.members.size === 0) { channels.delete(ch.name); if (ch.name.startsWith(ruoli.INTERFONO)) history = history.filter((h) => { if (h.ch !== ch.name) return true; historyBytes -= h.pcm.length; return false; }); }      // il prossimo equipaggio non deve riascoltare quello di prima
 }
 
 // ---- monthly data limit (for hosts that bill outgoing data) ------------------
@@ -603,7 +609,7 @@ async function handleAdmin(client, msg) {
       case 'set_role': r = await accounts.setRole(actor, msg.userId, msg.role); break;
       case 'set_op': {
         r = await accounts.setOp(actor, msg.userId, msg.role, msg.squad);
-        if (r.ok) { for (const c of authed()) if (c.user.id === r.user.id) applyOp(c, client.name); r = { ok: true }; }
+        if (r.ok) { missione.ruoloCambiato(r.user.id, { user: actor, name: client.name }); for (const c of authed()) if (c.user.id === r.user.id) applyOp(c, client.name); r = { ok: true }; }
         break;
       }
       case 'set_title': r = await accounts.setTitle(actor, msg.userId, msg.title); break;
@@ -716,6 +722,7 @@ wss.on('connection', (ws, req) => {
       const until = isBlocked(client.user, name);
       if (until) { sendTo(client, { type: 'join_denied', ch: name, reason: 'blocked', minutes: Math.ceil((until - Date.now()) / 60000) }); return; }
       const existing = channels.get(name);
+      if (name.startsWith(ruoli.INTERFONO) && (!existing || !ruoli.accesso(client.user, name))) return;                  // un equipaggio che non c'e' piu'
       if (!ruoli.accesso(client.user, name) || (!existing && !isStaff(client))) { sendTo(client, { type: 'join_denied', ch: name, reason: existing ? 'role' : 'create' }); return; }   // (solo i moderatori creano canali)
       if (!(existing && client.channels.has(existing)) && client.channels.size >= MAX_CHANNELS_PER_USER) return;   // (one person can't join, or create, endless channels)
       const ch = getChannel(name);
