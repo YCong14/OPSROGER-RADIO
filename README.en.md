@@ -30,6 +30,8 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | **Map in the middle** | Hold **V** (or your own key) and talk even while using the map |
 | **Roles** | HOST, Command, Squad leader, JTAC, Pilot and Member: everyone hears only what they need |
 | **Verified symbols** | The JTAC reports an enemy on the map, Command confirms, and only then every squad sees it |
+| **Mission** | A clock for everyone, air support, squad status and a final report |
+| **Deputies** | If the holder drops out, the deputy receives the post and confirms |
 | **Squad channels** | Red, Orange, Blue, Green and Yellow, with Command, Squad leaders, Air, All call and Briefing room, plus any moderators create |
 | **No talking over** | One person at a time per channel, so squads never block each other |
 | **Queued messages** | Channel busy? Your voice is recorded and sent as soon as it clears |
@@ -75,6 +77,19 @@ The **Briefing room** is open to everyone and the **All call** reaches everyone.
 
 Hovering a symbol shows what it means, who placed it and how long ago. After 10 minutes an enemy fades, because it may have moved. It needs a version of OPSROGER-TAK that includes `js/segnali.js`.
 
+### The mission
+
+![The Pilot sees the attack area](immagini/cas-en.webp)
+
+- **Air support:** the JTAC asks, Command authorises, the Pilot attacks, the JTAC reports the result. Everyone sees the red **CAUTION** outline. If the strike is cancelled, the Pilot hears "Abort, Abort".
+- **Squad status:** each squad leader reports troops, wounded and ammo in green, yellow or red.
+- **Deputy HOST, Deputy Command and Deputy squad leader:** they hear the same channels as the holder and step in if the holder drops out for 10 seconds, after confirming.
+- **End mission:** two confirmations, then the map is cleared and everyone gets the report, to copy to Discord or download. It records actions, never voices.
+
+The HOST can turn air support and squad reports off under **Options**.
+
+![Squad status and report](immagini/rapporti-en.webp)
+
 ### How roles are given
 
 ![The moderator panel with roles and squads](immagini/ruoli-en.webp)
@@ -101,6 +116,7 @@ Hold one to talk on another channel without leaving your own. They work on the m
 - [x] **The voice:** walkie-talkie effect, queued messages and replay
 - [x] **Roles:** who hears whom, quick keys and the all call
 - [x] **Verified symbols:** the JTAC reports, Command confirms
+- [x] **The mission:** air support, squad status, deputies and the report
 - [ ] **Planned:** a test with the whole squad and audio tuning
 
 ## On the phone
@@ -122,7 +138,7 @@ Each works on its own. Together, the radio shows the map in the middle and you t
 <summary><b>What changed from Roger</b></summary>
 <br>
 
-Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, roles, quick keys, the OPSROGER-TAK map in the middle, symbols verified by Command, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
+Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, roles, quick keys, the OPSROGER-TAK map in the middle, symbols verified by Command, missions with air support and a report, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
 
 </details>
 
@@ -148,6 +164,7 @@ You need free [Neon](https://neon.com) (database) and [Render](https://render.co
 - On iPhone the radio must stay open on screen.
 - The free server sleeps when nobody is connected: the first visit can take about a minute.
 - Voice is encrypted on its way to the server, but whoever runs it could technically listen.
+- The "Abort" voice is the one installed on the device and may vary. For the same voice everywhere, add a recording as `public/abort.mp3`.
 - With Bluetooth earphones your voice may sound choppy: use another microphone to talk.
 
 </details>

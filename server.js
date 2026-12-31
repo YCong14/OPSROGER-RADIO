@@ -30,6 +30,7 @@ const KICK_BLOCK_MS = 10 * 60 * 1000;  // kicked from a channel = can't rejoin i
 // OPSROGER Radio: i canali fissi. Nome di massimo 20 caratteri; `desc` si vede nell'app.
 const ruoli = require('./lib/ruoli');
 const { Segnali, capo: comanda, jtac: eJtac } = require('./lib/segnali');
+const { Missione } = require('./lib/missione');
 const TEST_CHANNEL = ruoli.BRIEFING;
 const DEFAULT_CHANNELS = [
   { name: 'COMANDO', desc: 'Command and squad leaders' },
@@ -256,7 +257,7 @@ function releaseFloor(ch, client, noServe) {
   clearTimeout(client.talkTimer);
   ch.talkers.delete(client);
   client.talkingIn = null;
-  finalizeRecording(client);
+  finalizeRecording(client); missione.parlato(client.user, client.name, ch.name, Date.now() - (client.talkSince || Date.now()));
   if (!noServe && serveWaiters()) broadcastAir();
 }
 
@@ -271,6 +272,8 @@ const isBlocked = (u, name) => { const until = bans.get(`${u.id}|${name}`); retu
 const segnali = new Segnali({
   salva: (t) => store.setMeta('signals', t),
   manda: (s, via) => { const now = Date.now(); for (const c of authed()) if (segnali.vede(c.user, s)) sendTo(c, via ? { type: 'sig_del', id: s.id } : { type: 'sig', s: segnali.vista(c.user, s), now }); },
+  log: (k, u, chi, s2, a) => missione.logSegno(k, u, chi, s2, a),
+  legame: (s2, nuovo) => missione.legame(s2, nuovo),
   avvisa: (a) => {                                                 // chi deve decidere sente un avviso, chi ha segnalato sa com'e' finita
     for (const c of authed()) {
       if (a.kind === 'new' ? comanda(c.user) : a.kind === 'no' ? c.user.id === a.s.uid || comanda(c.user) || eJtac(c.user) : true)
@@ -278,6 +281,16 @@ const segnali = new Segnali({
     }
   },
 });
+// ---- la missione (lib/missione.js): orologio, vice, supporto aereo, rapporti, resoconto ----
+const missione = new Missione({
+  segnali,
+  online: () => authed().map((c) => ({ user: c.user, name: c.name })),
+  cambiato: () => { for (const c of authed()) mandaMissione(c); },
+  avvisa: (chi, m) => { for (const c of authed()) if (chi(c.user)) sendTo(c, { type: 'mis_news', ...m }); },
+  ruolo: (id) => { for (const c of authed()) if (c.user.id === id) applyOp(c); broadcastState(); },
+  salva: (k, t) => store.setMeta(k, t),
+});
+const mandaMissione = (c) => sendTo(c, { type: 'mis', m: missione.vista(c.user), now: Date.now() });
 const mandaSegnali = (c) => sendTo(c, { type: 'sigs', list: segnali.per(c.user), now: Date.now() });
 // Applica il ruolo di gioco: fuori dai canali che non gli spettano, dentro quelli in cui deve stare. Vale all'ingresso e quando un moderatore lo cambia.
 function applyOp(client, changedBy) {
@@ -290,7 +303,7 @@ function applyOp(client, changedBy) {
   const rights = {}; for (const ch of channels.values()) if (ch.isDefault) rights[ch.name] = ruoli.accesso(u, ch.name);
   sendTo(client, { type: 'op', op: ruoli.di(u), auto, rights, other: ruoli.accesso(u, '#'), by: changedBy || undefined });
   for (const n of auto) { const ch = channels.get(n); if (ch && !client.channels.has(ch)) enterChannel(client, ch); }
-  mandaSegnali(client);                                            // con il ruolo cambia anche quali simboli si possono vedere
+  mandaMissione(client); mandaSegnali(client);                                            // con il ruolo cambia anche quali simboli si possono vedere
 }
 
 function leaveChannel(client, ch) {
@@ -363,7 +376,7 @@ const PUBLIC = path.join(__dirname, 'public');
 // reloads itself and picks up the new behaviour.
 let PAGE_VER = '';
 try { const m = /const PAGE_VER = '([^']+)'/.exec(fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8')); PAGE_VER = m ? m[1] : ''; } catch {}
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.apk': 'application/vnd.android.package-archive', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.apk': 'application/vnd.android.package-archive', '.txt': 'text/plain; charset=utf-8', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 // Strict per account (6 wrong tries locks that account for 5 min); loose per IP address, because a whole squad
 // can share one connection and a few typos must not lock everyone out.
 const loginLimiter = new Limiter({ max: 6, lockMs: 5 * 60_000 });
@@ -510,7 +523,7 @@ const onRequest = async (req, res) => {
   if (String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
   try {
     if (url.pathname === '/health') { res.writeHead(200); return res.end('ok'); }
-    if (url.pathname === '/api/status') return json(res, 200, { ready: accounts ? [...store.users.values()].some((u) => u.role === 'admin') : false, map: MAP_SITE });
+    if (url.pathname === '/api/status') return json(res, 200, { ready: accounts ? [...store.users.values()].some((u) => u.role === 'admin') : false, map: MAP_SITE, abort: FILES.has('/abort.mp3') });
     if (url.pathname === '/api/login' && req.method === 'POST') return await handleLogin(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     let rel = '/index.html';
@@ -685,6 +698,12 @@ wss.on('connection', (ws, req) => {
     }
     if (msg.type === 'deaf') { client.selfDeaf = !!msg.on; return; }   // "Deafen" on their own device: stop sending them audio altogether
 
+    if (msg.type === 'mis') {                                           // orologio, vice, supporto aereo, rapporti, fine missione
+      if (msg.act === 'report') { const rep = missione.rapporto(String(msg.id)); sendTo(client, rep ? { type: 'mis_rep', r: rep } : { type: 'mis_err', why: 'gone' }); return; }
+      const e = missione.fai(client.user, client.name, msg);
+      if (e) sendTo(client, { type: 'mis_err', why: e }); else { lastVoiceAt = Date.now(); if (idleWarned) { idleWarned = false; for (const c of authed()) sendTo(c, { type: 'idle_cancel', by: client.name }); } }
+      return;
+    }
     if (msg.type === 'sig') {                                           // un simbolo sulla mappa: metterlo, confermarlo, rifiutarlo, toglierlo
       const e = segnali.fai(client.user, client.name, msg);
       if (e) sendTo(client, { type: 'sig_err', why: e }); else { lastVoiceAt = Date.now(); if (idleWarned) { idleWarned = false; for (const c of authed()) sendTo(c, { type: 'idle_cancel', by: client.name }); } }     // usare la mappa vale come usare la radio
@@ -875,7 +894,8 @@ async function main() {
   SECRET = store.meta.secret;
   globalMode = Object.hasOwn(MODES, store.meta.global_mode) ? store.meta.global_mode : 'channel';    // the radio-wide mode (older per-channel settings are not carried over: one at a time is the default)
   for (const ch of channels.values()) ch.mode = globalMode;
-  segnali.carica(store.meta.signals);
+  segnali.carica(store.meta.signals); missione.carica(store.meta.mission, store.meta.reports);
+  setInterval(() => { try { missione.tic(); } catch (e) { console.error('mission:', e.message); } }, 1000).unref();
   accounts = new Accounts(store, { disconnectUser, onlineUserIds: () => new Set(authed().map((c) => c.user.id)) });
 
   const boot = await accounts.bootstrapAdmin(process.env.ADMIN_USER, process.env.ADMIN_PASSWORD);
@@ -889,7 +909,7 @@ async function main() {
   try { const d = JSON.parse(store.meta.data_meter || '{}'); if (d.month === monthKey()) { dataMonth = d.month; dataBytes = Number(d.bytes) || 0; dataWarned = !!d.warned; } } catch {}
   setInterval(saveDataMeter, 60_000).unref();
   if (DATA_CAP) console.log(`Monthly data limit: ${DATA_CAP / 1e9} GB (used so far this month: ${(dataBytes / 1e9).toFixed(4)} GB).`);
-  const bye = async () => { try { await segnali.chiudi(); await saveDataMeter(); await store.close(); } catch {} process.exit(0); };
+  const bye = async () => { try { await segnali.chiudi(); await missione.chiudi(); await saveDataMeter(); await store.close(); } catch {} process.exit(0); };
   process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 main().catch((e) => { console.error('Failed to start:', e); process.exit(1); });

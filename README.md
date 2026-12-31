@@ -30,6 +30,8 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa |
 | **Ruoli** | HOST, Comando, Caposquadra, JTAC, Pilota e Membro: ognuno sente solo ciò che gli serve |
 | **Simboli verificati** | Il JTAC segnala un nemico sulla mappa, il Comando conferma e solo allora lo vedono tutte le squadre |
+| **Missione** | Cronometro per tutti, supporto aereo, stato delle squadre e resoconto finale |
+| **Vice** | Se il titolare cade di linea, il vice riceve l'incarico e conferma |
 | **Canali delle squadre** | Rosso, Arancione, Blu, Verde e Giallo, con Comando, Capisquadra, Aria, Chiamata generale e Sala briefing, più quelli creati dai moderatori |
 | **Niente voci sovrapposte** | Una persona alla volta per canale: le squadre non si bloccano tra loro |
 | **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
@@ -75,6 +77,19 @@ La **Sala briefing** è aperta a tutti e la **Chiamata generale** arriva a tutti
 
 Passando il mouse su un simbolo si legge cosa significa, chi l'ha messo e quanti minuti fa. Dopo 10 minuti un nemico sbiadisce, perché può essersi spostato. Serve una versione di OPSROGER-TAK che abbia `js/segnali.js`.
 
+### La missione
+
+![Il Pilota vede l'area di attacco](immagini/cas.webp)
+
+- **Supporto aereo:** il JTAC chiede, il Comando autorizza, il Pilota attacca, il JTAC riferisce l'esito. Tutti vedono il contorno rosso **CAUTION**. Se l'attacco viene annullato, il Pilota sente "Abort, Abort".
+- **Stato delle squadre:** ogni caposquadra comunica uomini, feriti e munizioni in verde, giallo o rosso.
+- **Vice HOST, Vice Comando e Vice caposquadra:** sentono gli stessi canali del titolare e subentrano se cade di linea per 10 secondi, dopo aver confermato.
+- **Fine missione:** due conferme, poi la mappa si azzera e tutti ricevono il resoconto, da copiare su Discord o scaricare. Registra le azioni, mai le voci.
+
+L'HOST può spegnere supporto aereo e rapporti in **Opzioni**.
+
+![Stato delle squadre e resoconto](immagini/rapporti.webp)
+
 ### Come si danno i ruoli
 
 ![Il pannello moderatori con ruoli e squadre](immagini/ruoli.webp)
@@ -101,6 +116,7 @@ Si tengono premuti per parlare su un altro canale senza lasciare il proprio. Fun
 - [x] **La voce:** effetto walkie-talkie, messaggi in coda e riascolto
 - [x] **I ruoli:** chi sente chi, tasti rapidi e chiamata generale
 - [x] **I simboli verificati:** il JTAC segnala, il Comando conferma
+- [x] **La missione:** supporto aereo, stato delle squadre, vice e resoconto
 - [ ] **In programma:** prova con tutta la squadra e regolazione dell'audio
 
 ## Sul telefono
@@ -122,7 +138,7 @@ Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla
 <summary><b>Cosa è cambiato rispetto a Roger</b></summary>
 <br>
 
-Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, ruoli, tasti rapidi, mappa al centro, simboli verificati dal Comando, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
+Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, ruoli, tasti rapidi, mappa al centro, simboli verificati dal Comando, missione con supporto aereo e resoconto, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
 
 </details>
 
@@ -158,6 +174,7 @@ Servono un account gratuito su [Neon](https://neon.com) (database) e uno su [Ren
 - Il server gratuito va a riposo quando nessuno è collegato: il primo ingresso può richiedere circa un minuto.
 - La voce è protetta fino al server, ma chi lo gestisce potrebbe tecnicamente ascoltarla.
 - A `DATA_CAP_GB` la voce si ferma fino al mese dopo, per restare nei dati gratuiti.
+- La voce "Abort" usa quella installata sul dispositivo e può cambiare. Per averne una uguale per tutti, aggiungi una registrazione in `public/abort.mp3`.
 - Con gli auricolari Bluetooth la voce può uscire a scatti: meglio parlare da un altro microfono.
 
 </details>
