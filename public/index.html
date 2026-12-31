@@ -348,6 +348,8 @@
   .sem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .sem button { min-height: 48px; padding: 6px; border-radius: 11px; background: var(--s3); font-weight: 600; font-size: 14px; } .sem .liv0 { --k: #22c55e; } .sem .liv1 { --k: #facc15; } .sem .liv2 { --k: #ef4444; } .sem button { box-shadow: inset 0 -3px 0 var(--k); } .sem button.on { background: var(--k); color: #0c0b08; }
   .sqr { padding: 12px 0; border-top: 1px solid var(--line); } .sheet-b > .ghost + .sqr { margin-top: 14px; } .sqh { display: flex; align-items: center; gap: 9px; } .sqh > i { width: 12px; height: 12px; border-radius: 4px; flex: none; } .sqh small { flex: 1; color: var(--dim); font-size: 13px; } .sqv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; } .sqv span { padding: 7px 10px; border-radius: 10px; background: var(--s2); border-left: 4px solid #22c55e; } .sqv .liv1 { border-color: #facc15; } .sqv .liv2 { border-color: #ef4444; background: #321414; } .sqv small { display: block; color: var(--dim); font-size: 12px; } .sqv b { font-size: 14px; font-weight: 600; } .sqr p { margin: 8px 0 0; color: var(--dim); font-size: 14px; }
   #misMod .chk span b { display: block; font-weight: 600; } #misMod .chk span small { color: var(--dim); }
+  .eqr { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 9px 0; border-top: 1px solid var(--line); } .eqr b { font-weight: 600; } .eqr small { color: var(--dim); font-size: 13px; } .eqg { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; } .eqr select { width: auto; min-width: 150px; height: 36px; font-size: 14px; } .eqr select[hidden] { display: none; } .mini.on { background: var(--accent); color: #14100a; } .repC li b { min-width: 110px; }
+  .misA .ghost { height: 34px; } .misA > span { flex: 1; }
   .repD { margin: 0 0 12px; color: var(--dim); } .repB { display: flex; flex-wrap: wrap; gap: 8px; } .repN { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; } .repN div { padding: 10px 12px; border-radius: 11px; background: var(--s2); } .repN b { display: block; font: 600 22px/1.2 var(--font); color: var(--accent); } .repN small { color: var(--dim); font-size: 12.5px; }
   .repP { border-top: 1px solid var(--line); } .repP summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; cursor: pointer; } .repP summary b { display: block; font-weight: 600; } .repP small { color: var(--dim); font-size: 13px; } .repP p { margin: 0 0 10px; color: var(--dim); font-size: 14px; } .repP ul, .repC { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; } .repP li, .repC li { display: flex; gap: 12px; padding: 4px 0; } #misMod time { color: var(--accent); font-variant-numeric: tabular-nums; flex: none; }
   .repL { display: block; width: 100%; padding: 12px 14px; margin-bottom: 8px; border-radius: 12px; background: var(--s2); text-align: left; } .repL b { display: block; font-weight: 600; } .repL small { color: var(--dim); }
@@ -751,24 +753,26 @@
 </div>
 
 <script src="/i18n.js"></script>
+<script src="/resoconto.js"></script>
 <script src="/missione.js"></script>
 <script>
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-9';
-  const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a' };
+  const PAGE_VER = 'opsr-11';
+  const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a', INTERFONO: '#a78bfa' }; for (let i = 1; i <= 40; i++) SQUAD['INTERFONO ' + i] = SQUAD.INTERFONO;
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
-  const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = Object.fromEntries(OPS), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
+  const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = { ...Object.fromEntries(OPS), copilota: 'Copilot', mitragliere: 'Door gunner' }, EQUIP = ['copilota', 'mitragliere'], isInt = (n) => String(n).startsWith('INTERFONO '), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
   let myOp = { role: '', squad: '' }, rights = null, otherRight = 0, autoCh = [];
-  const right = (n) => (!rights ? 2 : Object.hasOwn(rights, n) ? rights[n] : otherRight);      // 0 = non entra, 1 = ascolta, 2 = parla
-  const opText = (o) => (o && o.role ? tr(OP_LABEL[o.role]) + (o.squad ? ' ' + tr(o.squad) : '') + (o.act ? ' ★' : '') : '');
-  const opColor = (o) => (o.role === 'host' ? '#ffd24a' : o.squad ? SQUAD[o.squad] : o.role === 'pilota' ? SQUAD.ARIA : SQUAD.COMANDO);
+  const right = (n) => (!rights ? 2 : Object.hasOwn(rights, n) ? rights[n] : isInt(n) ? (['host', 'comando', 'vhost', 'vcom'].includes(myOp.role) ? 1 : 0) : otherRight);      // 0 = non entra, 1 = ascolta, 2 = parla
+  const opText = (o) => (o && o.role ? tr(OP_LABEL[o.role]) + (o.squad ? ' ' + tr(o.squad) : '') + (o.of ? ' · ' + o.of : '') + (o.act ? ' ★' : '') : '');
+  const opColor = (o) => (o.role === 'host' ? '#ffd24a' : o.squad ? SQUAD[o.squad] : ['pilota', ...EQUIP].includes(o.role) ? SQUAD.ARIA : SQUAD.COMANDO);
   function opTag(o) { const t = el('span', 'tg op' + (o.role === 'host' ? ' host' : ''), opText(o)); t.dataset.noi18n = ''; t.style.setProperty('--q', opColor(o)); return t; }
   // Tasti rapidi: si parla su un altro canale senza cambiare il proprio.
-  const QUICK = [['COMANDO', 'KeyB', 'B'], ['CAPISQUADRA', 'KeyN', 'N'], ['ARIA', 'KeyH', 'H'], [ALLCALL, 'KeyG', 'G']];
-  const quickKey = (n) => cfg.qk[n] || (([, c, k]) => ({ c, k }))(QUICK.find((q) => q[0] === n));
-  const quickNow = () => (rights && me ? QUICK.map((q) => q[0]).filter((n) => right(n) === 2 && joined.has(n)) : []);
+  const QUICK = [['COMANDO', 'KeyB', 'B'], ['CAPISQUADRA', 'KeyN', 'N'], ['ARIA', 'KeyH', 'H'], [ALLCALL, 'KeyG', 'G'], ['INTERFONO', 'KeyJ', 'J']];
+  const intCh = () => autoCh.find(isInt), quickOk = (n) => (n === 'INTERFONO' ? !!intCh() : right(n) === 2);
+  const quickKey = (n) => cfg.qk[isInt(n) ? n = 'INTERFONO' : n] || (([, c, k]) => ({ c, k }))(QUICK.find((q) => q[0] === n));
+  const quickNow = () => (rights && me ? QUICK.map((q) => (q[0] === 'INTERFONO' ? intCh() : q[0])).filter((n) => n && right(n) === 2 && joined.has(n)) : []);
   const $ = (id) => document.getElementById(id);
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -1367,8 +1371,9 @@
         showLogin(KICK_TEXT[m.reason] || 'You were signed out.' + (m.by ? ` (by ${m.by})` : ''));
       } else if (m.type === 'op') {                                       // il ruolo di gioco e i canali che gli spettano (all'ingresso e quando cambia)
         const was = JSON.stringify(myOp), first = !rights || !m.by; myOp = m.op; rights = m.rights; otherRight = m.other; autoCh = m.auto;
-        const extra = m.by ? [...joined].filter((n) => !Object.hasOwn(rights, n) && otherRight || n === 'SALA BRIEFING') : [...joined].filter((n) => right(n) > 0);
+        const extra = m.by ? [...joined].filter((n) => isInt(n) ? right(n) === 1 && chState.some((c) => c.name === n) : (!Object.hasOwn(rights, n) && otherRight || n === 'SALA BRIEFING')) : [...joined].filter((n) => right(n) > 0 && (!isInt(n) || chState.some((c) => c.name === n)));
         joined = new Set([...autoCh, ...extra]); extra.forEach((n) => { if (!autoCh.includes(n)) send({ type: 'join', ch: n }); });
+        if (EQUIP.includes(myOp.role) && !EQUIP.includes((JSON.parse(was) || {}).role) && rights) tx = autoCh[0];       // appena salito a bordo parla all'equipaggio
         if (!joined.has(tx) || right(tx) < 2 || (m.by && was !== JSON.stringify(myOp))) tx = autoCh[0] || '';
         if (m.by && was !== JSON.stringify(myOp)) { order = [...autoCh]; store.set('order2', order); }
         if (ptt !== 'idle' && right(airCh()) < 2) pttUp();
@@ -1416,7 +1421,8 @@
         if (basePage().p === 'admin') refreshAdmin();
       } else if (m.type === 'state') {
         floorNow = m.floor || null;
-        onState(m.channels);
+        for (const n of [...joined]) if (isInt(n) && !m.channels.some((c) => c.name === n)) joined.delete(n);            // l'equipaggio si e' sciolto
+        onState(m.channels.filter((c) => !isInt(c.name) || right(c.name) > 0));
       } else if (m.type === 'data_cap') {                                // the server's free monthly data is used up: nobody can key up until the 1st
         txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null; alertSnd('busy');
         toast('OPSROGER Radio has used its free voice data for this month. Talking is paused until the 1st of next month (ask a moderator).');
@@ -1630,11 +1636,11 @@
   const tellMap = () => { if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'tasto', code: cfg.key, altri: quickNow().map((n) => quickKey(n).c) }, mapUrl); };
   // I simboli militari sulla mappa: li tiene il server della radio (lib/segnali.js), qui passano alla mappa e tornano indietro.
   const sigs = new Map(); let sigSkew = 0, abortFile = false;
-  const power = () => (!myOp ? '' : myOp.act ? { vhost: 'host', vcom: 'comando', vcapo: 'capo' }[myOp.role] : myOp.role);     // un vice in carica vale come il titolare
+  const power = () => (!myOp ? '' : myOp.act ? { vhost: 'host', vcom: 'comando', vcapo: 'capo' }[myOp.role] || myOp.role : myOp.role);     // un vice in carica vale come il titolare
   const commands = () => ['host', 'comando'].includes(power());
   const mission = window.MISSIONE({ el, send: (m) => send(m), toast: (a, b) => toast(a, b), ask, $, SOUNDS, tone, deaf: () => selfDeaf, me: () => me, abortFile: () => abortFile });
   function tellSigs(first) {
-    const cs = mission.cas, P = power(), n = !me ? 0 : commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length + cs.filter((c) => c.st === 'req').length : P === 'pilota' ? cs.filter((c) => c.st === 'auth' || c.mypil).length : P === 'jtac' ? cs.filter((c) => c.st === 'done').length : 0; $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
+    const cs = mission.cas, P = power(), n = !me ? 0 : commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length + cs.filter((c) => c.st === 'req').length : ['pilota', ...EQUIP].includes(P) ? cs.filter((c) => c.st === 'auth' || c.mypil).length : P === 'jtac' ? cs.filter((c) => c.st === 'done').length : 0; $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
     if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first }, mapUrl);
   }
   const SIG_ERR = { role: 'Your role cannot do that on the map.', gone: 'That symbol is no longer there.', many: 'Too many reports waiting. Wait for Command.', full: 'Too many symbols on the map. Remove some first.', bad: 'The map could not send that symbol.' };
@@ -1898,7 +1904,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
   // Ruolo e squadra: due menu'. Si salva appena la scelta e' completa (per alcuni ruoli serve anche il colore).
   const opPend = new Map();
   function opPicker(op, set, id) {
-    const box = el('div', 'oppick'), r = mkSelect(OPS, id && opPend.has(id) ? opPend.get(id) : op.role), q = mkSelect([['', 'Pick a squad'], ...SQUADS.map((n) => [n, n])], op.squad || '');
+    const box = el('div', 'oppick'), r = mkSelect(EQUIP.includes(op.role) ? [...OPS, [op.role, op.role === 'copilota' ? 'Copilot' : 'Door gunner']] : OPS, id && opPend.has(id) ? opPend.get(id) : op.role), q = mkSelect([['', 'Pick a squad'], ...SQUADS.map((n) => [n, n])], op.squad || '');
     r.setAttribute('aria-label', 'Role'); q.setAttribute('aria-label', 'Squad'); const need = () => NEEDS_SQUAD.includes(r.value), show = () => q.classList.toggle('hidden', !need());
     const done = () => { show(); if (need() && !q.value) { if (id) opPend.set(id, r.value); return; } if (id) opPend.delete(id); if (document.activeElement) document.activeElement.blur(); set({ role: r.value, squad: need() ? q.value : '' }); };
     r.onchange = q.onchange = done; box.onclick = (e) => e.stopPropagation(); show(); box.append(r, q); box._val = () => ({ role: r.value, squad: need() ? q.value : '' }); return box;
@@ -2657,7 +2663,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
       e.preventDefault(); e.stopImmediatePropagation(); if (/^(Control|Alt|Shift|Meta|OS)/.test(e.code)) return;
       if (e.code === 'Escape') return keyWait();
       if (!e.code || NO_KEY.test(e.code)) { toast('That key is used by the browser or the map. Pick another one.'); return; }
-      if ((id && e.code === cfg.key) || QUICK.some(([n]) => n !== id && right(n) === 2 && quickKey(n).c === e.code)) { toast('That key is already used by the radio. Pick another one.'); return; }
+      if ((id && e.code === cfg.key) || QUICK.some(([n]) => n !== id && quickOk(n) && quickKey(n).c === e.code)) { toast('That key is already used by the radio. Pick another one.'); return; }
       const c = e.code, nm = c === 'Space' ? 'Space' : c.startsWith('Numpad') ? 'Num ' + (e.key.length === 1 ? e.key : c.slice(6)) : /^F\d/.test(c) ? c : c.startsWith('Digit') ? c.slice(5) : e.key && e.key.length === 1 ? e.key.toUpperCase() : c.replace(/^Key/, '');
       keyWait(); done(c, nm);
     };
@@ -2667,7 +2673,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
   $('kWebSet').onclick = () => pickKey($('kWeb'), () => cfg.keyName, '', setKey);
   function renderQuickKeys() {
     const box = $('qkRows'); box.replaceChildren();
-    for (const [n] of QUICK) if (rights && right(n) === 2) {
+    for (const [n] of QUICK) if (rights && quickOk(n)) {
       const row = el('div', 'krow'), kb = el('kbd', '', tr(quickKey(n).k)), b = mkBtn('Change', '', () => pickKey(kb, () => quickKey(n).k, n, (c, k) => { if (ptt !== 'idle') pttUp(); cfg.qk = { ...cfg.qk, [n]: { c, k } }; saveCfg(); tellMap(); renderQuickKeys(); render(); }));
       row.append(el('span', 'lbl', n), kb, b); box.append(row);
     }
