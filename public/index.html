@@ -756,7 +756,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-8';
+  const PAGE_VER = 'opsr-9';
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a' };
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = Object.fromEntries(OPS), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
