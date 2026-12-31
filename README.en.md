@@ -29,6 +29,7 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 |---|---|
 | **Map in the middle** | Hold **V** (or your own key) and talk even while using the map |
 | **Roles** | HOST, Command, Squad leader, JTAC, Pilot and Member: everyone hears only what they need |
+| **Verified symbols** | The JTAC reports an enemy on the map, Command confirms, and only then every squad sees it |
 | **Squad channels** | Red, Orange, Blue, Green and Yellow, with Command, Squad leaders, Air, All call and Briefing room, plus any moderators create |
 | **No talking over** | One person at a time per channel, so squads never block each other |
 | **Queued messages** | Channel busy? Your voice is recorded and sent as soon as it clears |
@@ -57,10 +58,22 @@ The **Briefing room** is open to everyone and the **All call** reaches everyone.
 - **HOST:** runs the event and stands out in gold. Hears everything, talks anywhere, can make the all call and goes first in the queue.
 - **Command:** leads the operation. Has the same channels as the HOST and comes right after them in the queue.
 - **Squad leader:** leads the squad of their colour. Reports to Command and talks to the other squad leaders without leaving their squad.
-- **JTAC:** stays with their squad and guides air support, talking to the pilots on Air.
+- **JTAC:** stays with their squad and guides air support, talking to the pilots on Air. Reports enemies on the map.
 - **Pilot:** flies and stays in touch with Command and the JTAC. Does not hear the individual squads.
 - **Member:** talks with their squad. Can join Command only to listen.
 - **No role:** waits in the Briefing room until a moderator gives them a role.
+
+### Who places symbols on the map
+
+![Command checks a JTAC's report](immagini/simboli-en.webp)
+
+| Role | What they can do |
+|---|---|
+| **HOST** and **Command** | Place symbols everyone sees at once; confirm, correct or reject the JTACs' |
+| **JTAC** | Reports: until confirmed, only JTACs, Command and HOST see it |
+| Everyone else | Sees confirmed symbols only |
+
+Hovering a symbol shows what it means, who placed it and how long ago. After 10 minutes an enemy fades, because it may have moved. It needs a version of OPSROGER-TAK that includes `js/segnali.js`.
 
 ### How roles are given
 
@@ -87,6 +100,7 @@ Hold one to talk on another channel without leaving your own. They work on the m
 - [x] **The map in the centre:** [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK) inside the radio
 - [x] **The voice:** walkie-talkie effect, queued messages and replay
 - [x] **Roles:** who hears whom, quick keys and the all call
+- [x] **Verified symbols:** the JTAC reports, Command confirms
 - [ ] **Planned:** a test with the whole squad and audio tuning
 
 ## On the phone
@@ -108,7 +122,7 @@ Each works on its own. Together, the radio shows the map in the middle and you t
 <summary><b>What changed from Roger</b></summary>
 <br>
 
-Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, roles, quick keys, the OPSROGER-TAK map in the middle, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
+Added: Italian (preset channel names follow the language: RED and ROSSO are the same channel), a "one person at a time per channel" mode, squad channels, roles, quick keys, the OPSROGER-TAK map in the middle, symbols verified by Command, a walkie-talkie voice effect, a custom talk key in the browser, colours, name and icon, table protection when the database is Supabase. Removed: the Windows and Android apps.
 
 </details>
 

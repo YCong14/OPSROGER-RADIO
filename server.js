@@ -29,6 +29,7 @@ const KICK_BLOCK_MS = 10 * 60 * 1000;  // kicked from a channel = can't rejoin i
 
 // OPSROGER Radio: i canali fissi. Nome di massimo 20 caratteri; `desc` si vede nell'app.
 const ruoli = require('./lib/ruoli');
+const { Segnali, capo: comanda, jtac: eJtac } = require('./lib/segnali');
 const TEST_CHANNEL = ruoli.BRIEFING;
 const DEFAULT_CHANNELS = [
   { name: 'COMANDO', desc: 'Command and squad leaders' },
@@ -266,6 +267,18 @@ function enterChannel(client, ch) {
   sendTo(client, { type: 'history', ch: ch.name, items: history.filter((h) => h.ch === ch.name).slice(-HISTORY_PER_CHANNEL).map(metaOf) });
 }
 const isBlocked = (u, name) => { const until = bans.get(`${u.id}|${name}`); return until && until > Date.now() ? until : 0; };
+// ---- simboli sulla mappa (lib/segnali.js) ----
+const segnali = new Segnali({
+  salva: (t) => store.setMeta('signals', t),
+  manda: (s, via) => { const now = Date.now(); for (const c of authed()) if (segnali.vede(c.user, s)) sendTo(c, via ? { type: 'sig_del', id: s.id } : { type: 'sig', s: segnali.vista(c.user, s), now }); },
+  avvisa: (a) => {                                                 // chi deve decidere sente un avviso, chi ha segnalato sa com'e' finita
+    for (const c of authed()) {
+      if (a.kind === 'new' ? comanda(c.user) : a.kind === 'no' ? c.user.id === a.s.uid || comanda(c.user) || eJtac(c.user) : true)
+        sendTo(c, { type: 'sig_news', kind: a.kind, by: a.kind === 'new' ? a.s.by : a.kind === 'no' ? a.by : a.s.ok, from: a.s.by, sidc: a.s.sidc, n: a.s.n, why: a.why || '', mine: c.user.id === a.s.uid });
+    }
+  },
+});
+const mandaSegnali = (c) => sendTo(c, { type: 'sigs', list: segnali.per(c.user), now: Date.now() });
 // Applica il ruolo di gioco: fuori dai canali che non gli spettano, dentro quelli in cui deve stare. Vale all'ingresso e quando un moderatore lo cambia.
 function applyOp(client, changedBy) {
   const u = client.user, auto = ruoli.automatici(u).filter((n) => !isBlocked(u, n));
@@ -277,6 +290,7 @@ function applyOp(client, changedBy) {
   const rights = {}; for (const ch of channels.values()) if (ch.isDefault) rights[ch.name] = ruoli.accesso(u, ch.name);
   sendTo(client, { type: 'op', op: ruoli.di(u), auto, rights, other: ruoli.accesso(u, '#'), by: changedBy || undefined });
   for (const n of auto) { const ch = channels.get(n); if (ch && !client.channels.has(ch)) enterChannel(client, ch); }
+  mandaSegnali(client);                                            // con il ruolo cambia anche quali simboli si possono vedere
 }
 
 function leaveChannel(client, ch) {
@@ -671,6 +685,12 @@ wss.on('connection', (ws, req) => {
     }
     if (msg.type === 'deaf') { client.selfDeaf = !!msg.on; return; }   // "Deafen" on their own device: stop sending them audio altogether
 
+    if (msg.type === 'sig') {                                           // un simbolo sulla mappa: metterlo, confermarlo, rifiutarlo, toglierlo
+      const e = segnali.fai(client.user, client.name, msg);
+      if (e) sendTo(client, { type: 'sig_err', why: e }); else { lastVoiceAt = Date.now(); if (idleWarned) { idleWarned = false; for (const c of authed()) sendTo(c, { type: 'idle_cancel', by: client.name }); } }     // usare la mappa vale come usare la radio
+      return;
+    }
+
     if (msg.type === 'join') {
       const name = cleanName(msg.ch, MAX_NAME).toUpperCase();
       if (!name) return;
@@ -855,6 +875,7 @@ async function main() {
   SECRET = store.meta.secret;
   globalMode = Object.hasOwn(MODES, store.meta.global_mode) ? store.meta.global_mode : 'channel';    // the radio-wide mode (older per-channel settings are not carried over: one at a time is the default)
   for (const ch of channels.values()) ch.mode = globalMode;
+  segnali.carica(store.meta.signals);
   accounts = new Accounts(store, { disconnectUser, onlineUserIds: () => new Set(authed().map((c) => c.user.id)) });
 
   const boot = await accounts.bootstrapAdmin(process.env.ADMIN_USER, process.env.ADMIN_PASSWORD);
@@ -868,7 +889,7 @@ async function main() {
   try { const d = JSON.parse(store.meta.data_meter || '{}'); if (d.month === monthKey()) { dataMonth = d.month; dataBytes = Number(d.bytes) || 0; dataWarned = !!d.warned; } } catch {}
   setInterval(saveDataMeter, 60_000).unref();
   if (DATA_CAP) console.log(`Monthly data limit: ${DATA_CAP / 1e9} GB (used so far this month: ${(dataBytes / 1e9).toFixed(4)} GB).`);
-  const bye = async () => { try { await saveDataMeter(); await store.close(); } catch {} process.exit(0); };
+  const bye = async () => { try { await segnali.chiudi(); await saveDataMeter(); await store.close(); } catch {} process.exit(0); };
   process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 main().catch((e) => { console.error('Failed to start:', e); process.exit(1); });

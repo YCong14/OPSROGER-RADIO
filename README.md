@@ -29,6 +29,7 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 |---|---|
 | **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa |
 | **Ruoli** | HOST, Comando, Caposquadra, JTAC, Pilota e Membro: ognuno sente solo ciò che gli serve |
+| **Simboli verificati** | Il JTAC segnala un nemico sulla mappa, il Comando conferma e solo allora lo vedono tutte le squadre |
 | **Canali delle squadre** | Rosso, Arancione, Blu, Verde e Giallo, con Comando, Capisquadra, Aria, Chiamata generale e Sala briefing, più quelli creati dai moderatori |
 | **Niente voci sovrapposte** | Una persona alla volta per canale: le squadre non si bloccano tra loro |
 | **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
@@ -57,10 +58,22 @@ La **Sala briefing** è aperta a tutti e la **Chiamata generale** arriva a tutti
 - **HOST:** offre l'evento e si riconosce dal colore dorato. Sente tutto, parla ovunque, può fare la chiamata generale e in coda passa davanti a tutti.
 - **Comando:** guida l'operazione. Ha gli stessi canali dell'HOST e in coda viene subito dopo di lui.
 - **Caposquadra:** guida la squadra del suo colore. Riferisce al Comando e parla con i capisquadra degli altri colori senza lasciare la sua squadra.
-- **JTAC:** sta con la sua squadra e guida il supporto aereo, parlando con i piloti su Aria.
+- **JTAC:** sta con la sua squadra e guida il supporto aereo, parlando con i piloti su Aria. Segnala i nemici sulla mappa.
 - **Pilota:** vola e resta in contatto con Comando e JTAC. Non sente le singole squadre.
 - **Membro:** parla con la sua squadra. In Comando può entrare solo per ascoltare.
 - **Senza ruolo:** aspetta in Sala briefing che un moderatore gli dia un ruolo.
+
+### Chi mette i simboli sulla mappa
+
+![Il Comando controlla la segnalazione di un JTAC](immagini/simboli.webp)
+
+| Ruolo | Cosa può fare |
+|---|---|
+| **HOST** e **Comando** | Mettono simboli visibili subito a tutti, confermano, correggono o rifiutano quelli dei JTAC |
+| **JTAC** | Segnala: finché non è confermato lo vedono solo JTAC, Comando e HOST |
+| Tutti gli altri | Vedono solo i simboli confermati |
+
+Passando il mouse su un simbolo si legge cosa significa, chi l'ha messo e quanti minuti fa. Dopo 10 minuti un nemico sbiadisce, perché può essersi spostato. Serve una versione di OPSROGER-TAK che abbia `js/segnali.js`.
 
 ### Come si danno i ruoli
 
@@ -87,6 +100,7 @@ Si tengono premuti per parlare su un altro canale senza lasciare il proprio. Fun
 - [x] **La mappa al centro:** [OPSROGER-TAK](https://github.com/YCong14/OPSROGER-TAK) dentro la radio
 - [x] **La voce:** effetto walkie-talkie, messaggi in coda e riascolto
 - [x] **I ruoli:** chi sente chi, tasti rapidi e chiamata generale
+- [x] **I simboli verificati:** il JTAC segnala, il Comando conferma
 - [ ] **In programma:** prova con tutta la squadra e regolazione dell'audio
 
 ## Sul telefono
@@ -108,7 +122,7 @@ Funzionano anche da soli. Insieme, la radio mostra la mappa al centro e si parla
 <summary><b>Cosa è cambiato rispetto a Roger</b></summary>
 <br>
 
-Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, ruoli, tasti rapidi, mappa al centro, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
+Aggiunti: italiano, modalità "una persona alla volta per canale", canali delle squadre, ruoli, tasti rapidi, mappa al centro, simboli verificati dal Comando, effetto walkie-talkie, tasto a scelta nel browser, colori, nome e icona, protezione delle tabelle se il database è Supabase. Tolti: app Windows e Android.
 
 </details>
 
