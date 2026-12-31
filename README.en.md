@@ -81,7 +81,7 @@ Hovering a symbol shows what it means, who placed it and how long ago. After 10 
 
 ![The Pilot sees the attack area](immagini/cas-en.webp)
 
-- **Air support:** the JTAC asks, Command authorises, the Pilot attacks, the JTAC reports the result. Everyone sees the red **CAUTION** outline. If the strike is cancelled, the Pilot hears "Abort, Abort".
+- **Air support:** the JTAC asks, Command authorises, the Pilot attacks, the JTAC reports the result. Everyone sees the red **CAUTION** outline. If the strike is cancelled, the Pilot hears "Abort, Abort". If the target moves, the voice says "Target moved, Retarget" and the Pilot must confirm the new position before attacking.
 - **Squad status:** each squad leader reports troops, wounded and ammo in green, yellow or red.
 - **Deputy HOST, Deputy Command and Deputy squad leader:** they hear the same channels as the holder and step in if the holder drops out for 10 seconds, after confirming.
 - **End mission:** two confirmations, then the map is cleared and everyone gets the report, to copy to Discord or download. It records actions, never voices.

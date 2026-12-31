@@ -81,7 +81,7 @@ Passando il mouse su un simbolo si legge cosa significa, chi l'ha messo e quanti
 
 ![Il Pilota vede l'area di attacco](immagini/cas.webp)
 
-- **Supporto aereo:** il JTAC chiede, il Comando autorizza, il Pilota attacca, il JTAC riferisce l'esito. Tutti vedono il contorno rosso **CAUTION**. Se l'attacco viene annullato, il Pilota sente "Abort, Abort".
+- **Supporto aereo:** il JTAC chiede, il Comando autorizza, il Pilota attacca, il JTAC riferisce l'esito. Tutti vedono il contorno rosso **CAUTION**. Se l'attacco viene annullato, il Pilota sente "Abort, Abort". Se il bersaglio si sposta sente "Target moved, Retarget" e deve confermare la nuova posizione prima di attaccare.
 - **Stato delle squadre:** ogni caposquadra comunica uomini, feriti e munizioni in verde, giallo o rosso.
 - **Vice HOST, Vice Comando e Vice caposquadra:** sentono gli stessi canali del titolare e subentrano se cade di linea per 10 secondi, dopo aver confermato.
 - **Fine missione:** due conferme, poi la mappa si azzera e tutti ricevono il resoconto, da copiare su Discord o scaricare. Registra le azioni, mai le voci.
