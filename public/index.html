@@ -136,6 +136,7 @@
   #hintX { width: 26px; height: 26px; margin: -4px -6px 0 0; display: grid; place-items: center; border-radius: 7px; color: var(--faint); flex: none; } #hintX:hover { background: var(--s2); color: var(--text); } #hintX .ic { width: 15px; height: 15px; }
   #app:not([data-page=home]) .hintrow, #app.nap .hintrow { display: none; }
   .outbox { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 14px; background: var(--t-amber); color: #ffd9bd; border-radius: 12px; font-size: 14px; animation: rise .22s var(--ease) both; }
+  #conn.slow { background: var(--amber) !important; } .outbox span { flex: 1; } .outbox button.hidden { display: none; } .provar { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; } .provar li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; } .provar i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font); font-style: normal; background: var(--s3); color: var(--dim); } .provar .ok i { background: var(--t-green); color: var(--green); } .provar .no i { background: var(--t-red); color: var(--red); } .provar .ma i { background: var(--t-amber); color: var(--amber); } .provar b { font-weight: 600; } .provar small { display: block; color: var(--dim); font-size: 13.5px; } .provaq { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .outbox button { height: 32px; padding: 0 12px; border-radius: 8px; background: rgba(255,148,68,.16); font-weight: 500; }
 
   /* ---- channel list ---- */
@@ -469,7 +470,7 @@
       <button id="deafBtn" type="button" aria-pressed="false"><svg class="ic"><use id="deafIc" href="#i-ear"/></svg><span id="deafTx">Deafen</span></button>
     </div>
     <div id="quick" class="hidden"></div>
-    <div class="outbox hidden" id="outbox"><span id="outtxt"></span><button id="outcancel" type="button">Cancel</button></div>
+    <div class="outbox hidden" id="outbox"><span id="outtxt"></span><button id="outsend" class="hidden" type="button">Send anyway</button><button id="outcancel" type="button">Cancel</button></div>
     <div class="hintrow" id="hintRow"><div id="hint"></div><button id="hintX" type="button" title="Hide this tip" aria-label="Hide this tip"><svg class="ic"><use href="#i-x"/></svg></button></div>
   </section>
 
@@ -622,7 +623,7 @@
         <div class="row"><span class="note" style="flex:1;margin:0">Open OPSROGER Radio from your home screen like a normal app.</span><button class="ghost" id="installBtn" type="button">Install app</button></div>
       </div>
       <div id="desktopGen" class="hidden">
-        <div class="grp">
+        <div class="grp hidden" id="ovBox">
           <h3>In-game overlay</h3>
           <label class="chk"><span>Show who is talking on screen<small>Green while you talk, amber with their name while someone else does. Works over borderless games.</small></span><input type="checkbox" id="cOverlay"></label>
           <div class="row" style="margin-top:8px"><select id="selOvPos" aria-label="Overlay position">
@@ -632,8 +633,8 @@
         </div>
         <div class="grp">
           <h3>Window</h3>
-          <label class="chk"><span>Keep OPSROGER Radio on top of the game</span><input type="checkbox" id="onTop"></label>
-          <label class="chk"><span>Start with my computer</span><input type="checkbox" id="cStartup"></label>
+          <label class="chk hidden" id="topBox"><span>Keep OPSROGER Radio on top of the game</span><input type="checkbox" id="onTop"></label>
+          <label class="chk hidden" id="startBox"><span>Start with my computer</span><input type="checkbox" id="cStartup"></label>
           <div id="closeBox" class="hidden">
             <label for="selClose">When I close the window</label>
             <select id="selClose">
@@ -645,13 +646,14 @@
         </div>
       </div>
       <div id="updBox" class="grp hidden">
-        <h3>Updates</h3>
+        <h3>App version</h3>
         <div class="row"><span id="updStatus" style="flex:1;font-size:14px"></span><button class="ghost" id="updCheck" type="button">Check now</button></div>
       </div>
     </div>
 
     <!-- Audio -->
     <div class="tabp hidden" data-p="audio">
+      <div class="grp"><h3>Radio check</h3><p class="note" style="margin-top:0">Checks microphone, connection, channel and headphones in a few seconds. Nobody else hears you.</p><div class="row"><button class="ghost" id="provaBtn" type="button">Start the radio check</button><span class="note" id="provaMsg" role="status" style="flex:1;margin:0"></span></div><ul class="provar" id="provaList" data-noi18n></ul></div>
       <div class="grp">
         <h3>Microphone</h3>
         <select id="selIn" aria-label="Microphone"></select>
@@ -693,19 +695,13 @@
         <label class="chk"><span>Tap to talk<small id="toggleNote"></small></span><input type="checkbox" id="cToggle"></label>
         <div id="browserCtl" class="hidden"><p class="note"></p></div>
       </div>
-      <div class="grp hidden" id="keyBox">
-        <h3>Talk key</h3>
-        <div class="krow"><span class="lbl">Hold it to talk<small>Works on the map too</small></span><kbd id="kWeb">V</kbd><button class="mini" id="kWebSet" type="button">Change</button><button class="mini" id="kWebDef" type="button">Use V</button></div>
-        <div id="qkRows"></div>
-        <p class="note">While the map has the focus, a key also used by the map does both things. Letters, numbers and F keys are the safest.</p>
-      </div>
       <div id="desktopCtl" class="hidden">
         <div class="grp">
-          <h3>Keys</h3>
+          <h3>Keys while you play</h3>
           <div class="krow"><span class="lbl">Talk<small>On your selected channel</small></span><kbd id="kTalk">…</kbd><button class="mini" data-set="talk" type="button">Change</button></div>
-          <div class="krow"><span class="lbl">Replay last message</span><kbd id="kRepeat">…</kbd><button class="mini" data-set="repeat" type="button">Change</button><button class="mini" data-clr="repeat" type="button">Clear</button></div>
-          <div class="krow"><span class="lbl">Deafen</span><kbd id="kDeafen">…</kbd><button class="mini" data-set="deafen" type="button">Change</button><button class="mini" data-clr="deafen" type="button">Clear</button></div>
-          <p class="note">These work while you're in the game. The middle, back and forward mouse buttons work too: press Change, then the button.</p>
+          <div class="krow"><span class="lbl">Replay last message</span><kbd id="kRepeat">…</kbd><button class="mini" data-set="repeat" type="button">Change</button><button class="mini" data-clr="repeat" type="button">Unset</button></div>
+          <div class="krow"><span class="lbl">Deafen</span><kbd id="kDeafen">…</kbd><button class="mini" data-set="deafen" type="button">Change</button><button class="mini" data-clr="deafen" type="button">Unset</button></div>
+          <p class="note">These work while you're in the game. Pick a key the game does not use: while the app is open, the game no longer receives it. The middle, back and forward mouse buttons work too: press Change, then the button.</p>
         </div>
         <div class="grp">
           <h3>Channel keys by number</h3>
@@ -718,6 +714,12 @@
           <div id="chKeys"></div>
         </div>
         <p class="note">OPSROGER Radio only checks whether your own talk key or mouse button is still held. It can't see any other key, and it records nothing.</p>
+      </div>
+      <div class="grp hidden" id="keyBox">
+        <h3 id="keyBoxT">Talk key</h3>
+        <div class="krow"><span class="lbl">Hold it to talk<small>Works on the map too</small></span><kbd id="kWeb">V</kbd><button class="mini" id="kWebSet" type="button">Change</button><button class="mini" id="kWebDef" type="button">Use V</button></div>
+        <div id="qkRows"></div>
+        <p class="note">While the map has the focus, a key also used by the map does both things. Letters, numbers and F keys are the safest.</p>
       </div>
     </div>
 
@@ -781,7 +783,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-14';
+  const PAGE_VER = 'opsr-15', APP_NEW = '1.0.0';      // APP_NEW: l'ultima versione dell'app per Windows
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a', INTERFONO: '#a78bfa' }; for (let i = 1; i <= 40; i++) SQUAD['INTERFONO ' + i] = SQUAD.INTERFONO;
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = { ...Object.fromEntries(OPS), copilota: 'Copilot', mitragliere: 'Door gunner' }, EQUIP = ['copilota', 'mitragliere'], isInt = (n) => String(n).startsWith('INTERFONO '), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -922,6 +924,9 @@
   let ptt = 'idle';                      // idle | pending (keying) | live | rec (channel busy, recording)
   let held = false;                      // is the talk control physically held / toggled on
   let queue = [];                        // audio captured before we hold the floor
+  let liveBuf = [], linkAt = 0;          // la frase che sto dicendo in diretta: se cade la linea non va persa
+  let late = null;                       // frase rimasta indietro troppo a lungo: {ch, frames, at, part}. Decide chi l'ha detta se mandarla
+  const TARDI = 20000;                   // oltre 20 secondi una frase non parte piu' da sola: in missione puo' essere gia' falsa
   let outbox = null;                     // finished message waiting for the channel: {ch, frames, state: wait|req|send}
   let reconnectDelay = 1000, wantOnline = false;
   const vols = store.get('vols', {});    // per-person volume by callsign (1 = 100%)
@@ -999,7 +1004,7 @@
       const pcm = new Int16Array(out.length);
       for (let k = 0; k < out.length; k++) { const s = Math.max(-1, Math.min(1, out[k])); pcm[k] = s < 0 ? s * 0x8000 : s * 0x7fff; }
       if (micTest.rec) { micTest.frames.push(pcm.buffer.slice(0)); micTest.peak = Math.max(micTest.peak, levelPct); }
-      if (ptt === 'live') txFrame(pcm.buffer);
+      if (ptt === 'live') { if (liveBuf.length < 3000) liveBuf.push(pcm.buffer.slice(0)); txFrame(pcm.buffer); }
       else if ((ptt === 'pending' || ptt === 'rec') && queue.length < MAX_FRAMES) queue.push(pcm.buffer);
       else if (ptt === 'idle') { preroll.push(pcm.buffer); if (preroll.length > 14) preroll.shift(); }   // ~0.3 s lead-in for VOX
     };
@@ -1336,21 +1341,39 @@
     $('app').classList.add('hidden'); $('login').classList.remove('hidden');
     $('loginErr').textContent = message || ''; $('password').value = '';
     $('adminBtn').classList.add('hidden'); $('toast').classList.add('hidden');
-    if (IS_DESKTOP) window.bhr.overlay({ mode: 'off' });
+    if (IS_DESKTOP && window.bhr.overlay) window.bhr.overlay({ mode: 'off' });
     setLoginMode();
   }
-  const cancelOutboxQuiet = () => { outbox = null; };
+  const cancelOutboxQuiet = () => { outbox = null; late = null; liveBuf = []; offAt = 0; };
   const KICK_TEXT = {
     kicked: 'A moderator signed you out.', disabled: 'Your account has been disabled. Ask a moderator.',
     removed: 'Your account was removed.', password_reset: 'Your password was reset. Sign in with the new one.',
     faction_disabled: 'Your group\'s access has been switched off. Ask a moderator.', signed_in_elsewhere: 'You signed in somewhere else, so this session ended.',
   };
 
+  /* ---- la linea e' viva? ----
+     Un sito non vede se la connessione e' morta senza chiudersi (Wi-Fi che si inceppa, PC tornato dalla sospensione).
+     Ogni 8 secondi chiede al server un cenno: se per 10 non arriva niente, chiude e si ricollega da solo. */
+  let rxAt = 0, hbAt = 0, hbLast = 0, connAt = 0, recAgain = false, rtt = 0, offAt = 0, ecoGot = null, reTimer = 0;
+  const linea = () => !!ws && ws.readyState === 1 && !!me && $('conn').classList.contains('on');
+  const hb = () => { if (linea() && !hbAt) { hbAt = hbLast = Date.now(); send({ type: 'hb', t: performance.now() }); } };
+  function lineDot() { const d = $('conn'), lenta = rtt > 700; d.classList.toggle('slow', lenta); const t = !linea() ? 'Offline' : `${lenta ? 'Slow connection' : 'Connected'} · ${rtt} ms`; if (d.title !== t) d.title = t; }
+  function lineaMorta() { const w = ws; if (!w) return; w.onopen = w.onmessage = null; const f = w.onclose; w.onclose = null; try { w.close(); } catch {} if (f) f(); }
+  setInterval(() => {
+    if (!me || sleeping || !wantOnline) return;
+    if (linea()) { if (hbAt && Date.now() - hbAt > 10000) { if (rxAt < hbAt) lineaMorta(); else hbAt = 0; } else if (!hbAt && Date.now() - hbLast > 8000) hb(); }
+    else if (ws && ws.readyState < 2 && Date.now() - connAt > 20000) lineaMorta();      // il tentativo di collegarsi e' rimasto appeso: se ne fa un altro
+    lineDot(); if (offAt || outbox || late) renderConsole();
+  }, 2000);
+  addEventListener('offline', () => { if (linea()) { hbAt = 0; hb(); } });                          // puo' essere un falso allarme: si chiede subito al server
+  addEventListener('online', () => { if (wantOnline && !sleeping && reTimer) { clearTimeout(reTimer); reTimer = 0; reconnectDelay = 1000; connect(); } });
   function connect() {
+    reTimer = 0; connAt = Date.now();
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { reconnectDelay = 1000; send({ type: 'hello', token, name: store.get('name', ''), pv: PAGE_VER, air: 1 }); };   // pv: tells the server this page knows how to stay asleep
+    ws.onopen = () => { reconnectDelay = 1000; rxAt = Date.now(); hbAt = 0; send({ type: 'hello', token, name: store.get('name', ''), pv: PAGE_VER, air: 1 }); };   // pv: tells the server this page knows how to stay asleep
     ws.onmessage = (e) => {
+      rxAt = Date.now();
       if (typeof e.data !== 'string') {
         const dv = new DataView(e.data);
         const chId = dv.getUint16(0);
@@ -1361,6 +1384,8 @@
         return;
       }
       const m = JSON.parse(e.data);
+      if (m.type === 'hb') { rtt = Math.max(0, Math.round(performance.now() - m.t)); hbAt = 0; lineDot(); return; }
+      if (m.type === 'eco') { if (ecoGot) ecoGot(m); return; }
       if (m.type === 'welcome') {
         if (m.pageVer && m.pageVer !== PAGE_VER) {                      // the server has a newer OPSROGER Radio page: load it (once per version, so it can never loop)
           let tried = ''; try { tried = sessionStorage.getItem('rogerReloadFor') || ''; } catch {}
@@ -1378,7 +1403,7 @@
         $('meName').textContent = m.name;
         const rb = $('meRole'); rb.textContent = ROLE_LABEL[me.user.role] || (me.user.role === 'joint' ? 'Joint' : ''); rb.classList.toggle('hidden', !rb.textContent);
         $('adminBtn').classList.toggle('hidden', !isStaff());
-        $('conn').classList.add('on');
+        $('conn').classList.add('on'); if (offAt) { const s = Math.round((Date.now() - offAt) / 1000); offAt = 0; if (s >= 3) toast('You are back online.', 'info'); } hb();
         send({ type: 'caps', opus: opusCaps });                           // tell the server what this device can do, before joining anything
         if (selfDeaf) send({ type: 'deaf', on: true });                  // (still deafened after a reconnect)
         maxTalk = m.maxTalkMs || 60000; setBusy(null);
@@ -1472,10 +1497,10 @@
         if (outbox && (outbox.state === 'req' || outbox.state === 'wait') && outbox.ch === m.ch && ptt === 'idle') { alertSnd('clear'); sendOutbox(m.codec); }
         else if (ptt === 'pending') {
           ptt = 'live'; alertSnd('clear');
-          txStart(m.codec); queue.forEach((b) => txFrame(b)); queue = [];       // (m.codec = the voice format the server settled on for this message)
+          liveBuf = queue.slice(); txStart(m.codec); queue.forEach((b) => txFrame(b)); queue = [];       // (m.codec = the voice format the server settled on for this message)
         } else if (ptt === 'rec' && held && m.ch === airCh()) {         // still holding the key: go on air with what we recorded
           ptt = 'live'; alertSnd('clear');
-          txStart(m.codec); queue.forEach((b) => txFrame(b)); queue = [];
+          liveBuf = queue.slice(); txStart(m.codec); queue.forEach((b) => txFrame(b)); queue = [];
         } else send({ type: 'ptt_end' });                     // nobody wants the floor any more
         render();
       } else if (m.type === 'denied') {
@@ -1483,15 +1508,22 @@
         else if (ptt === 'pending') { if (held && cfg.busyMode !== 'warn') { ptt = 'rec'; alertSnd('busy'); send({ type: 'ptt_wait', ch: airCh() }); } else { ptt = 'idle'; held = false; queue = []; alertSnd('busy'); } }
         render();
       } else if (m.type === 'timeout') {
-        txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null; alertSnd('busy'); render();
+        const mio = outbox && outbox.state === 'send' ? outbox : null, tronca = mio ? mio.frames : ptt === 'live' && liveBuf.length >= MIN_MSG_FRAMES && liveBuf.length < 2700 && linkAt > talkFrom ? liveBuf : null;      // la linea si e' inceppata a meta' frase (non il limite di un minuto)
+        if (tronca && !(mio && mio.sent > mio.frames.length * 0.9)) { late = { ch: mio ? mio.ch : airCh(), frames: tronca, at: Date.now(), part: true }; toast('Your message was cut off. You can send it again.'); }
+        txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null; liveBuf = []; alertSnd('busy'); render();
       }
     };
     ws.onclose = (ev) => {
       if (ev && (ev.code === 4010 || ev.code === 4011) && wantOnline) goToSleep(ev.code === 4011 ? 'mod' : 'idle');   // (in case the message didn't arrive first)
       $('conn').classList.remove('on');
       if (wantOnline) alertSnd('connError');
-      txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null; chState = []; render();
-      if (wantOnline) { setTimeout(connect, reconnectDelay); reconnectDelay = Math.min(reconnectDelay * 1.6, 8000); }
+      // La linea e' caduta: quello che stavo dicendo o che era in coda resta qui e parte da solo appena torna.
+      const parlo = wantOnline && !sleeping && held && ptt !== 'idle', c0 = airCh(); txAbort();
+      if (parlo) { queue = (ptt === 'live' ? liveBuf : queue).slice(-MAX_FRAMES); ptt = 'rec'; recAgain = true; } else { ptt = 'idle'; held = false; queue = []; }
+      if (outbox && (!wantOnline || sleeping || (outbox.state === 'send' && outbox.sent > outbox.frames.length * 0.9))) outbox = null;
+      if (outbox) Object.assign(outbox, { state: 'wait', again: true, sent: 0 });
+      liveBuf = []; airName = parlo && c0 !== tx ? c0 : airName; chState = []; if (wantOnline && !offAt) offAt = Date.now(); render();
+      if (wantOnline) { clearTimeout(reTimer); reTimer = setTimeout(connect, reconnectDelay); reconnectDelay = Math.min(reconnectDelay * 1.6, 8000); }
     };
   }
 
@@ -1510,12 +1542,12 @@
   function goToSleep(reason, by, minutes) {
     if (sleeping) return;
     sleeping = true; wantOnline = false; stopKeepAlive(); hideIdleWarning();
-    txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null;
+    txAbort(); ptt = 'idle'; held = false; queue = []; outbox = null; offAt = 0;
     $('sleeptxt').textContent = reason === 'mod'
       ? `${by || 'A moderator'} disconnected you. Reconnect when you're back.`
       : `OPSROGER Radio went to sleep after ${minutes || 15} quiet minutes. Reconnecting takes a few seconds.`;
     $('sleepbar').classList.remove('hidden');
-    if (IS_DESKTOP) window.bhr.overlay({ mode: 'off' });
+    if (IS_DESKTOP && window.bhr.overlay) window.bhr.overlay({ mode: 'off' });
     render();
   }
   function wakeUp() {
@@ -1546,7 +1578,8 @@
     const mine = list.find((c) => c.name === airCh());
     if (ptt === 'live' && mine && !talkersOf(mine).includes(mineId)) { txAbort(); ptt = 'idle'; }
     // Still holding the button while the channel was busy, and it's clear now: go on air.
-    if (ptt === 'rec' && held && mine && !busyIn(mine)) { ptt = 'pending'; send({ type: 'ptt_start', ch: airCh() }); }
+    if (ptt === 'rec' && held && recAgain) { if (mine && me && mine.members.some((m) => m.id === me.id)) { recAgain = false; send({ type: 'ptt_wait', ch: airCh() }); } }      // tornata la linea mentre parlo ancora: mi rimetto in coda
+    else if (ptt === 'rec' && held && mine && !busyIn(mine)) { ptt = 'pending'; send({ type: 'ptt_start', ch: airCh() }); }
     tryOutbox();
     render();
   }
@@ -1555,7 +1588,12 @@
   function tryOutbox() {
     if (!outbox || outbox.state !== 'wait' || ptt !== 'idle' || !ws || ws.readyState !== 1) return;
     const ch = chState.find((c) => c.name === outbox.ch);
-    if (!ch || !joined.has(ch.name)) { outbox = null; return; }
+    if (outbox.again) {                                                // dopo una caduta: aspetto di essere di nuovo nel canale, poi riprendo il posto in coda
+      if (Date.now() - outbox.at > TARDI) { late = { ch: outbox.ch, frames: outbox.frames, at: outbox.at }; outbox = null; alertSnd('busy'); render(); return; }
+      if (!ch || !me || !ch.members.some((m) => m.id === me.id)) { if (rights && ch && right(ch.name) < 2) { outbox = null; toast('Your message was not sent: your role changed.'); } return; }
+      outbox.again = false; send({ type: 'ptt_wait', ch: outbox.ch }); return;
+    }
+    if (!ch || !joined.has(ch.name)) { outbox = null; toast('Your message was not sent: you left that channel.'); return; }
     if (!busyIn(ch)) send({ type: 'ptt_wait', ch: outbox.ch });         // (normally the server has already granted it)
   }
 
@@ -1563,7 +1601,7 @@
     const box = outbox; box.state = 'send'; render();
     txStart(codec);
     const t0 = performance.now(); let sentMs = 0;
-    for (const f of box.frames) {
+    box.sent = 0; for (const f of box.frames) { box.sent++;
       if (outbox !== box || !ws || ws.readyState !== 1) { txAbort(); return; }
       txFrame(f); sentMs += f.byteLength / 2 / (RATE / 1000);
       const wait = t0 + sentMs - performance.now() - 40;       // stay ~40 ms ahead of real time
@@ -1579,7 +1617,11 @@
     if (was && was.state === 'wait') send({ type: 'ptt_unwait', ch: was.ch });
     render();
   }
-  $('outcancel').onclick = cancelOutbox;
+  $('outcancel').onclick = () => { if (!outbox && late) { late = null; render(); return; } cancelOutbox(); };
+  $('outsend').onclick = () => {                                       // la mando lo stesso, anche se e' vecchia
+    if (!late || outbox || ptt !== 'idle') return; if (!joined.has(late.ch) || right(late.ch) < 2) { toast(`You can only listen on ${late.ch}.`); late = null; render(); return; }
+    outbox = { ch: late.ch, frames: late.frames, state: 'wait', again: true, at: Date.now() }; late = null; tryOutbox(); render();
+  };
 
   // ---------- push to talk ----------
   function txChan() { return chState.find((c) => c.name === tx); }
@@ -1590,11 +1632,12 @@
   function pttDown(on) {
     if (sleeping) { wakeUp(); return; }                              // asleep: the talk key wakes OPSROGER Radio up
     if (txEnding) { pendingDown = { on }; return; }                   // the last message is still being finished off (a few milliseconds): start right after
-    if (ptt !== 'idle' || !me || !ctx) return;
+    if (ptt !== 'idle' || !me || !ctx) return; liveBuf = [];
     airName = on || null; if (!joined.has(airCh())) return;
     if (right(airCh()) < 2 || myRestr(airCh()).mute) { alertSnd('busy'); return; }                // muted by a moderator on this channel (the server refuses anyway)
     if (outbox) { alertSnd('busy'); return; }      // your earlier message is still queued or being sent: never replace it (it would be lost)
     if (ctx.state !== 'running') ctx.resume();
+    if (!linea()) { if (cfg.busyMode === 'warn') { alertSnd('busy'); return; } held = true; queue = []; ptt = 'rec'; recAgain = true; render(); return; }      // senza linea: registro, parte quando torna
     const ch = chState.find((c) => c.name === airCh());
     const busy = busyIn(ch);
     if (busy) { alertSnd('busy'); if (cfg.busyMode === 'warn') return; }     // two warning beeps, once per attempt
@@ -1613,7 +1656,7 @@
     }
     else if (queue.length >= MIN_MSG_FRAMES) {
       // Released while busy (or before the grant arrived): keep what was said and send it as soon as we can.
-      outbox = { ch: airCh(), frames: queue, state: prev === 'pending' ? 'req' : 'wait' };
+      outbox = { ch: airCh(), frames: queue, state: prev === 'pending' && linea() ? 'req' : 'wait', at: Date.now(), again: !linea() || recAgain }; recAgain = false;
       queue = [];
       if (prev === 'rec') { alertSnd('queued'); tryOutbox(); }
     } else { if (prev === 'pending') send({ type: 'ptt_end' }); if (prev === 'rec') send({ type: 'ptt_unwait', ch: airCh() }); queue = []; }
@@ -1646,7 +1689,7 @@
       b.addEventListener('contextmenu', (e) => e.preventDefault());
       b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} if (cfg.toggleTalk) return toggleTalk(n); if (ptt === 'idle') { mine = true; pttDown(n); } });
       const up = () => { if (mine) { mine = false; pttUp(); } }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-      b._upd = () => { txt(k, quickKey(n).k); k.classList.toggle('hidden', !IS_WEB || IS_TOUCH); const c = chState.find((x) => x.name === n); b.classList.toggle('on', ptt !== 'idle' && airCh() === n); b.classList.toggle('busy', !!busyIn(c)); b.setAttribute('aria-label', `Hold to talk on ${n}`); b.title = `Hold to talk on ${n}`; };
+      b._upd = () => { txt(k, quickKey(n).k); const g = IS_DESKTOP && hk.keys['ch:' + n]; if (g) txt(k, prettyKey(g)); k.classList.toggle('hidden', IS_TOUCH || !(IS_WEB || g));      /* nell'app si mostrano solo i tasti che valgono anche nel gioco */ const c = chState.find((x) => x.name === n); b.classList.toggle('on', ptt !== 'idle' && airCh() === n); b.classList.toggle('busy', !!busyIn(c)); b.setAttribute('aria-label', `Hold to talk on ${n}`); b.title = `Hold to talk on ${n}`; };
       return b;
     });
     // chi sta parlando sugli altri canali che ascolto
@@ -1685,7 +1728,7 @@
   const menu = (on) => { if (on) document.querySelector('#menuBox [data-go=adminBtn]').classList.toggle('hidden', $('adminBtn').classList.contains('hidden')); $('menuBox').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
   const chiudiTendine = () => { if (!$('menuBox').hidden) menu(false); if (document.body.classList.contains('canali')) { if (editCh) return; canali(false); } };
   $('chApri').onclick = () => { const on = !document.body.classList.contains('canali'); if (!on && editCh) { editCh = false; renderChannels(); } canali(on); }; $('chVelo').onclick = chiudiTendine; $('menuBtn').onclick = () => menu($('menuBox').hidden);
-  $('menuBox').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; menu(false); if (b.dataset.go) $(b.dataset.go).click(); });
+  $('menuBox').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; menu(false); if (b.dataset.go === 'mapBtn') { ask({ title: 'Hide the map?', text: 'To open it again, press Map at the top.', ok: 'Hide the map' }).then((y) => { if (y) $('mapBtn').click(); }); return; } if (b.dataset.go) $(b.dataset.go).click(); });
   addEventListener('pointerdown', (e) => { if (!$('menuBox').hidden && !e.target.closest('#menuWrap')) menu(false); if (!e.target.closest('.chs, .rosterbox, .modal') && e.target.closest('.console, header, #mapBox')) { if (!editCh) canali(false); } }, true);
   addEventListener('blur', () => setTimeout(() => { if (document.activeElement === mapFrame) chiudiTendine(); }, 0));
   addEventListener('keydown', (e) => { if (e.key !== 'Escape' || ($('menuBox').hidden && !document.body.classList.contains('canali')) || document.querySelector('.modal:not(.hidden)')) return; e.preventDefault(); e.stopImmediatePropagation(); const m = !$('menuBox').hidden; chiudiTendine(); $(m ? 'menuBtn' : 'chApri').focus({ focusVisible: false }); }, true);
@@ -1704,7 +1747,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
 
   // Phones: the status bar is the talk button. Hold = talk until you let go. A quick tap = stay on air, tap again to stop.
   // (In a browser's computer view the bar works the same with the mouse, as well as holding Space.)
-  if (IS_TOUCH || IS_WEB) {
+  if (IS_TOUCH || IS_WEB || IS_DESKTOP) {
     bar.setAttribute('role', 'button');
     let downAt = 0, consumed = false, pressed = false;
     const pressStart = () => {
@@ -2382,7 +2425,8 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     const sending = outbox && outbox.state !== 'wait'; if (touchLatched && ptt === 'idle') touchLatched = false;
     let cls = '', main, sub = '', st, col = 'var(--dim)';
     if (sleeping) { cls = 'off'; main = 'Asleep'; sub = IS_TOUCH ? 'Tap to reconnect' : `Press ${k} to reconnect`; st = 'Asleep'; }
-    else if (!online) { cls = 'off'; main = me ? 'Reconnecting…' : 'Connecting…'; st = 'Offline'; col = 'var(--red)'; }
+    else if (!online && ptt === 'rec') { cls = 'rec'; main = 'Recording'; sub = 'Sends when you are back online'; st = 'Offline'; col = 'var(--red)'; }
+    else if (!online) { cls = 'off'; if (me) sub = offAt && Date.now() - offAt > 15000 ? 'Check your internet' : `${how} to record: it sends when you are back`; main = me ? 'Reconnecting…' : 'Connecting…'; st = 'Offline'; col = 'var(--red)'; }
     else if (!isJ) { cls = 'off'; main = 'Join a channel to talk'; st = ''; }
     else if (right(cur) < 2) { cls = 'off'; main = 'Listen only'; sub = 'Your role can listen here, not talk'; st = ''; }
     else if (myRestr(cur).mute) { cls = 'off'; main = 'Muted here'; sub = 'By a moderator. You can listen'; st = 'Muted'; col = 'var(--red)'; }
@@ -2398,7 +2442,8 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     db.title = selfDeaf ? 'You hear nothing. Press to hear again.' : 'Stop hearing everything. You can still talk.';
     if (APP && APP.setState) { try { APP.setState(cls || 'ready'); } catch {} }    // colours the Android floating button
     $('replay').disabled = !isJ;
-    $('outbox').classList.toggle('hidden', !outbox); if (outbox) txt($('outtxt'), outbox.state === 'wait' ? `Your message to ${outbox.ch} is in line` : `Sending to ${outbox.ch}…`);
+    $('outbox').classList.toggle('hidden', !outbox && !late); $('outsend').classList.toggle('hidden', !!outbox || !late || !online); if (!outbox && late) txt($('outtxt'), late.part ? `Your message to ${late.ch} was cut off` : `Your message to ${late.ch} is ${Math.round((Date.now() - late.at) / 1000)} s old`);
+    else if (outbox && outbox.again) txt($('outtxt'), `Your message to ${outbox.ch} waits for the connection`); else if (outbox) txt($('outtxt'), outbox.state === 'wait' ? `Your message to ${outbox.ch} is in line` : `Sending to ${outbox.ch}…`);
     const title = busy ? `${busy.name} · OPSROGER Radio` : 'OPSROGER Radio'; if (document.title !== title) document.title = title;
     const ob = $('meOp'); ob.classList.toggle('hidden', !myOp.role); ob.classList.toggle('host', myOp.role === 'host'); txt(ob, opText(myOp)); if (myOp.role) ob.style.setProperty('--q', opColor(myOp));
     $('opnote').classList.toggle('hidden', !rights || !!myOp.role || !!sleeping || !online);
@@ -2442,7 +2487,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     return { mode: 'off' };
   }
   function updateOverlay() {
-    if (!IS_DESKTOP) return;
+    if (!IS_DESKTOP || !window.bhr.overlay) return;
     const s = overlayState(), k = s.mode + '|' + (s.name || '') + '|' + (s.channel || '');
     if (k !== ovKey) { ovKey = k; window.bhr.overlay(s); }
   }
@@ -2525,10 +2570,10 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
 
   // control tab (desktop hotkeys)
   const MOUSE_NAMES = { Mouse3: 'Middle mouse button', Mouse4: 'Mouse back button (4)', Mouse5: 'Mouse forward button (5)' };
-  const prettyKey = (a) => MOUSE_NAMES[a] || a;
-  const keyLabel = (id) => (hk.keys[id] ? prettyKey(hk.keys[id]) + (hk.failed[id] ? ' (unavailable)' : '') : 'Not set');
+  const prettyKey = (a) => (MOUSE_NAMES[a] ? tr(MOUSE_NAMES[a]) : a.replace('Control', 'Ctrl').replace(/num(?=\d|add|sub|mult|div|dec)/, 'Num '));
+  const keyLabel = (id) => (hk.keys[id] ? prettyKey(hk.keys[id]) + (hk.failed[id] ? ' ' + tr('(unavailable)') : '') : tr('Not set'));
   function captureKey(id, done) {
-    const kb = done.kbd, old = kb.textContent; kb.textContent = 'Press a key…'; kb.classList.remove('none'); kb.classList.add('capturing');
+    const kb = done.kbd, old = kb.textContent; kb.textContent = tr('Press a key…'); kb.classList.remove('none'); kb.classList.add('capturing');
     const finish = () => { kb.classList.remove('capturing'); window.removeEventListener('keydown', onKey, true); window.removeEventListener('mousedown', onMouse, true); };
     const onKey = async (e) => {
       if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return;
@@ -2561,7 +2606,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     for (const name of names) {
       const id = 'ch:' + name, row = el('div', 'krow'), kb = el('kbd', hk.keys[id] ? '' : 'none', keyLabel(id));
       const set = el('button', 'mini', 'Change'); set.type = 'button'; set.onclick = () => captureKey(id, { kbd: kb });
-      const clr = el('button', 'mini', 'Clear'); clr.type = 'button';
+      const clr = el('button', 'mini', 'Unset'); clr.type = 'button';
       clr.onclick = async () => { hk = await window.bhr.clearHotkey(id); renderHotkeys(); };
       row.append(el('span', 'lbl', name), kb, set, clr); box.append(row);
     }
@@ -2597,7 +2642,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
       $('csInput').value = me.name; $('csStatus').textContent = 'The name others see.'; $('csStatus').style.color = '';
       $('pwStatus').textContent = '';
     }
-    $('cNs').checked = cfg.ns; $('cEc').checked = cfg.ec; $('cAgc').checked = cfg.agc; $('cBoost').checked = cfg.boost; $('selFx').value = cfg.fx; $('kWeb').textContent = tr(cfg.keyName); $('kWebDef').classList.toggle('hidden', cfg.key === 'KeyV'); $('keyBox').classList.toggle('hidden', IS_TOUCH || IS_DESKTOP); $('cToggle').checked = cfg.toggleTalk;
+    $('cNs').checked = cfg.ns; $('cEc').checked = cfg.ec; $('cAgc').checked = cfg.agc; $('cBoost').checked = cfg.boost; $('selFx').value = cfg.fx; $('kWeb').textContent = tr(cfg.keyName); $('kWebDef').classList.toggle('hidden', cfg.key === 'KeyV'); $('keyBox').classList.toggle('hidden', IS_TOUCH); if (IS_DESKTOP) $('keyBoxT').textContent = 'Keys with the app in front'; $('cToggle').checked = cfg.toggleTalk;
     $('micGain').value = Math.round(cfg.micGain * 100); $('micGainVal').textContent = $('micGain').value + '%';
     $('master').value = Math.round(store.get('master', 1) * 100); $('masterVal').textContent = $('master').value + '%';
     $('cVox').checked = cfg.vox.on; $('voxThr').value = cfg.vox.thr; $('voxThrVal').textContent = cfg.vox.thr;
@@ -2687,6 +2732,42 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     ctx.resume(); monGain.gain.value = e.target.checked ? 1 : 0;
   };
   micMsg(MIC_HINT);
+  // ---- prova radio: microfono, linea, canale, cuffie. La voce va al server e torna solo qui. ----
+  let prova = 0;
+  $('provaBtn').onclick = async () => {
+    const it = document.documentElement.lang === 'it', L = (a, b) => (it ? a : b), list = $('provaList'), say = (t) => { $('provaMsg').textContent = t; }, my = ++prova, vivo = () => my === prova && !$('settings').classList.contains('hidden');
+    if ($('provaBtn').dataset.on) { prova++; fine(''); return; }
+    function fine(t) { $('provaBtn').dataset.on = ''; $('provaBtn').textContent = L('Ripeti la prova', 'Check again'); micTest.rec = false; micTest.frames = []; ecoGot = null; say(t); }
+    const riga = (cl, t, d) => { const li = el('li', cl), x = el('span'); li.append(el('i', '', { ok: '✓', no: '✕', ma: '!' }[cl]), x); x.append(el('b', '', t), el('small', '', d)); list.append(li); return cl; };
+    list.replaceChildren(); if (micPhase) stopMicTest(); if (ptt !== 'idle') { say(L('Stai parlando: riprova tra un momento.', 'You are talking: try again in a moment.')); return; }
+    $('provaBtn').dataset.on = '1'; $('provaBtn').textContent = L('Ferma', 'Stop'); if (ctx && ctx.state !== 'running') ctx.resume(); let peggio = 'ok'; const nota = (c) => { if (c === 'no' || (c === 'ma' && peggio === 'ok')) peggio = c; };
+    // 1. microfono
+    let voce = []; if (!ctx || !micAlive()) nota(riga('no', L('Microfono', 'Microphone'), L('Non arriva niente. Permetti il microfono dal lucchetto accanto all’indirizzo, oppure scegline un altro qui sotto.', 'Nothing arrives. Allow the microphone from the lock next to the address, or pick another one below.')));
+    else {
+      micTest.frames = []; micTest.peak = 0; micTest.rec = true; for (let s = 3; s > 0 && vivo(); s--) { say(L(`Di’ “prova radio”… ${s}`, `Say “radio check”… ${s}`)); await sleep(1000); }
+      micTest.rec = false; voce = micTest.frames; micTest.frames = []; const p = micTest.peak; if (!vivo()) return fine('');
+      nota(p < 12 ? riga('no', L('Microfono', 'Microphone'), L('Non ti sento. Scegli il microfono giusto qui sotto o controlla che non sia spento.', 'I can’t hear you. Pick the right microphone below, or check it is not muted.')) : p < 30 ? riga('ma', L('Microfono', 'Microphone'), L('Ti sento piano: alza il volume del microfono qui sotto.', 'You sound quiet: turn up the microphone volume below.')) : p > 92 ? riga('ma', L('Microfono', 'Microphone'), L('Troppo forte: abbassa il volume del microfono.', 'Too loud: turn the microphone volume down.')) : riga('ok', L('Microfono', 'Microphone'), L('Ti sento bene.', 'I hear you well.'))); if (p < 12) voce = [];
+    }
+    // 2. linea: la voce (ridotta a 8 kHz) va al server e torna
+    say(L('Controllo la linea…', 'Checking the connection…')); const tot = voce.reduce((a, f) => a + f.byteLength / 2, 0), pcm = new Int16Array(Math.floor(tot / 2)); { let k = 0, j = 0; for (const f of voce) for (const v of new Int16Array(f)) { if (!(k++ & 1) && j < pcm.length) pcm[j++] = v; } }
+    const pezzi = [], B = new Uint8Array(pcm.buffer); for (let i = 0; i < B.length && pezzi.length < 55; i += 1800) pezzi.push(btoa(String.fromCharCode(...B.subarray(i, i + 1800)))); if (!pezzi.length) pezzi.push('AAAA');
+    const back = []; let t0 = 0, ms = 0; ecoGot = (m) => { if (!back.length) ms = Math.round(performance.now() - t0); back[m.n] = m.d; };
+    if (linea()) { for (let i = 0; i < pezzi.length && vivo(); i++) { if (!i) t0 = performance.now(); send({ type: 'eco', n: i, d: pezzi[i] }); await sleep(25); } for (let i = 0; i < 40 && vivo() && back.filter(Boolean).length < pezzi.length; i++) await sleep(100); }
+    ecoGot = null; if (!vivo()) return fine(''); const arr = back.filter(Boolean).length, tutto = arr === pezzi.length && back.every((d, i) => d === pezzi[i]);
+    nota(!arr ? riga('no', L('Connessione', 'Connection'), L('Il server non risponde. Controlla Internet: la radio si ricollega da sola.', 'The server does not answer. Check your internet: the radio reconnects by itself.')) : !tutto ? riga('no', L('Connessione', 'Connection'), L('Una parte della voce si è persa per strada. Prova ad avvicinarti al Wi-Fi.', 'Part of your voice got lost on the way. Try moving closer to the Wi-Fi.')) : ms > 700 ? riga('ma', L('Connessione', 'Connection'), L(`Funziona ma è lenta: ${ms} ms.`, `It works but it is slow: ${ms} ms.`)) : riga('ok', L('Connessione', 'Connection'), L(`La voce arriva al server e torna in ${ms} ms.`, `Your voice reaches the server and back in ${ms} ms.`)));
+    // 3. canale
+    const cn = it ? tx : tr(tx), c = txChan(), dentro = c && me && c.members.some((m) => m.id === me.id), C = L('Canale', 'Channel');
+    nota(!tx || !dentro ? riga('no', C, L('Non sei in nessun canale: scegline uno dall’elenco.', 'You are not in a channel: pick one from the list.')) : right(tx) < 2 ? riga('ma', C, L(`Su ${cn} puoi solo ascoltare.`, `You can only listen on ${cn}.`)) : myRestr(tx).mute ? riga('no', C, L(`Un moderatore ti ha tolto la voce su ${cn}.`, `A moderator muted you on ${cn}.`)) : !myOp.role ? riga('ma', C, L('Non hai ancora un ruolo: chiedilo a un moderatore.', 'You have no role yet: ask a moderator.')) : riga('ok', C, L(`Puoi parlare su ${cn}. Altre persone collegate: ${c.members.length - 1}.`, `You can talk on ${cn}. Others connected: ${c.members.length - 1}.`)));
+    // 4. cuffie: si riascolta la voce tornata dal server
+    const H = L('Cuffie', 'Headphones'); if (selfDeaf) { nota(riga('no', H, L('Hai premuto Silenzia: non senti nessuno. Premilo di nuovo.', 'Deafen is on: you hear nobody. Press it again.'))); return chiudi(); }
+    say(L('Ascolta: questa è la tua voce tornata dal server.', 'Listen: this is your voice back from the server.')); let t = ctx ? ctx.currentTime + .1 : 0;
+    if (ctx && tutto && voce.length) { const a = new Int16Array(pcm.buffer.slice(0, pcm.length * 2)), ab = ctx.createBuffer(1, Math.max(1, a.length), 8000), d = ab.getChannelData(0); for (let i = 0; i < a.length; i++) d[i] = a[i] / 32768; const s = ctx.createBufferSource(); s.buffer = ab; s.connect(playBus); s.start(t); fxVoice(t, t + ab.duration); t += ab.duration; } else if (ctx) { tone(660, .18, .2); tone(880, .18, .2, .22); t += .5; }
+    await sleep(ctx ? Math.max(300, (t - ctx.currentTime) * 1000 + 200) : 300); if (!vivo()) return fine('');
+    const q = el('li', ''), w = el('div', 'provaq'); q.style.display = 'block'; w.append(el('span', '', L('L’hai sentita?', 'Did you hear it?'))); list.append(q); q.append(w); say('');
+    const risp = await new Promise((k) => { w.append(mkBtn(L('Sì', 'Yes'), '', () => k(1)), mkBtn('No', '', () => k(0))); const o = setInterval(() => { if (!vivo()) { clearInterval(o); k(-1); } }, 300); }); q.remove(); if (risp < 0) return fine('');
+    nota(risp ? riga('ok', H, L('Senti bene.', 'You hear fine.')) : riga('no', H, L('Scegli l’uscita giusta in Altoparlante, qui sotto, e controlla il volume del computer.', 'Pick the right output under Speaker below, and check your computer volume.'))); chiudi();
+    function chiudi() { fine(peggio === 'ok' ? L('Tutto pronto: puoi giocare.', 'All set: you can play.') : peggio === 'ma' ? L('Funziona, ma guarda il punto giallo.', 'It works, but check the yellow item.') : L('C’è qualcosa da sistemare: guarda il punto rosso.', 'Something needs fixing: check the red item.')); }
+  };
 
   $('master').oninput = (e) => { store.set('master', e.target.value / 100); $('masterVal').textContent = e.target.value + '%'; applyMaster(); };
   $('micGain').oninput = (e) => { cfg.micGain = e.target.value / 100; $('micGainVal').textContent = e.target.value + '%'; if (micGainNode) micGainNode.gain.value = cfg.micGain; saveCfg(); };
@@ -2741,6 +2822,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
 
   // ---------- desktop app extras ----------
   if (IS_DESKTOP) {
+    document.body.classList.add('web', 'desk');
     $('desktopGen').classList.remove('hidden'); $('desktopCtl').classList.remove('hidden');
     // Windows only reports key *presses* to global hotkeys, but while a key is held it keeps repeating them.
     // Default (hold mode): you transmit while the key is held and go off the air as soon as the repeats stop.
@@ -2748,13 +2830,14 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     // (plus a margin) for the first repeat; no repeat means it was only a tap and we release. The delay is learned and remembered.
     // Toggle mode (Settings → Keys): hold the key = talk until you let go; tap the key = stay on air, tap again to release.
     let talkOwner = null; const ks = {};
+    addEventListener('blur', () => { if (!talkOwner) pttUp(); });      // V o mouse tenuti premuti e poi si passa al gioco: si lascia. I tasti globali invece continuano
     let keyDelay = +store.get('repeatDelay', 850) || 850;         // ms between a key press and its first auto-repeat on this PC
     const firstDelay = () => Math.min(1500, keyDelay + 250);
     const channelFor = (id) => (id.startsWith('ch:') ? id.slice(3) : id.startsWith('slot:') ? joinedList()[+id.slice(5) - 1] : null);
     function talkDown(id) {
       const name = channelFor(id);
-      if (id !== 'talk') { if (!name || !joined.has(name)) return; if (tx !== name) { tx = name; store.set('tx2', tx); } }
-      talkOwner = id; pttDown();
+      if (id !== 'talk' && (!name || !joined.has(name))) return;
+      talkOwner = id; pttDown(id === 'talk' ? undefined : name);      // (come i pulsanti rapidi: parla li' e poi si torna al canale di prima)
     }
     function talkUp(id) { if (talkOwner === id) { talkOwner = null; pttUp(); } }
     function onHotkeyUp(id) {                            // a watched talk key was let go
@@ -2866,14 +2949,18 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
       if (r && r.pressOnly) refreshTalkHints();
     });
     $('selSlots').onchange = async (e) => { hk = await window.bhr.setSlotScheme(e.target.value); renderSlots(); render(); };
-    window.bhr.getOverlay().then((c) => { $('cOverlay').checked = c.on; $('selOvPos').value = c.pos; });
+    if (window.bhr.getAppInfo) window.bhr.getAppInfo().then((a) => {      // l'app di OPSROGER non si aggiorna da sola: qui dice solo se ne esiste una piu' nuova
+      const n = (v) => String(v).split('.').reduce((t, x) => t * 1000 + (+x || 0), 0), old = n(a.version) < n(APP_NEW);
+      $('updBox').classList.remove('hidden'); $('updCheck').classList.toggle('hidden', !window.bhr.getUpdate); $('updStatus').textContent = old ? `Version ${a.version}. Version ${APP_NEW} is out: ask your HOST for the file.` : `Version ${a.version} · up to date`;
+    });
+    if (window.bhr.getOverlay) { $('ovBox').classList.remove('hidden'); window.bhr.getOverlay().then((c) => { $('cOverlay').checked = c.on; $('selOvPos').value = c.pos; });
     $('cOverlay').onchange = (e) => window.bhr.setOverlay({ on: e.target.checked });
     $('selOvPos').onchange = (e) => window.bhr.setOverlay({ pos: e.target.value });
-    $('ovTest').onclick = () => window.bhr.testOverlay();
-    window.bhr.getOnTop().then((v) => { $('onTop').checked = !!v; });
-    $('onTop').onchange = (e) => window.bhr.setOnTop(e.target.checked);
-    window.bhr.getStartup().then((v) => { $('cStartup').checked = !!v; });
-    $('cStartup').onchange = (e) => window.bhr.setStartup(e.target.checked);
+    $('ovTest').onclick = () => window.bhr.testOverlay(); }
+    if (window.bhr.getOnTop) { $('topBox').classList.remove('hidden'); window.bhr.getOnTop().then((v) => { $('onTop').checked = !!v; });
+    $('onTop').onchange = (e) => window.bhr.setOnTop(e.target.checked); }
+    if (window.bhr.getStartup) { $('startBox').classList.remove('hidden'); window.bhr.getStartup().then((v) => { $('cStartup').checked = !!v; });
+    $('cStartup').onchange = (e) => window.bhr.setStartup(e.target.checked); }
     document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => captureKey(b.dataset.set, { kbd: { talk: $('kTalk'), repeat: $('kRepeat'), deafen: $('kDeafen') }[b.dataset.set] }); });
     document.querySelectorAll('[data-clr]').forEach((b) => { b.onclick = async () => { hk = await window.bhr.clearHotkey(b.dataset.clr); renderHotkeys(); }; });
   } else {
