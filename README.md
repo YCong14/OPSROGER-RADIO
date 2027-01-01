@@ -27,7 +27,7 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 
 | Funzione | Come funziona |
 |---|---|
-| **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa. **Mappa larga** nasconde i canali |
+| **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa. La mappa occupa circa l'80% della pagina: i canali stanno in una striscia che si apre con una freccia |
 | **Ruoli** | HOST, Comando, Caposquadra, JTAC, Pilota e Membro: ognuno sente solo ciò che gli serve |
 | **Simboli verificati** | Il JTAC segnala un nemico sulla mappa, il Comando conferma e solo allora lo vedono tutte le squadre |
 | **Missione** | Cronometro per tutti, supporto aereo, stato delle squadre e resoconto finale |
@@ -92,7 +92,7 @@ Passando il mouse su un simbolo si legge cosa significa, chi l'ha messo e quanti
 
 ![Le due zone EXFIL sulla mappa](immagini/exfil.webp)
 
-L'HOST può spegnere supporto aereo e rapporti in **Opzioni** e cambiare i ruoli di gioco in **Ruoli**, senza toccare account e password.
+L'HOST può spegnere supporto aereo e rapporti in **Menu → Opzioni missione** e cambiare i ruoli di gioco in **Menu → Ruoli**, senza toccare account e password.
 
 ![Stato delle squadre e resoconto](immagini/rapporti.webp)
 

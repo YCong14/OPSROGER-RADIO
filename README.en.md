@@ -27,7 +27,7 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 
 | Feature | How it works |
 |---|---|
-| **Map in the middle** | Hold **V** (or your own key) and talk even while using the map. **Wide map** hides the channels |
+| **Map in the middle** | Hold **V** (or your own key) and talk even while using the map. The map takes about 80% of the page: channels sit in a strip that opens with an arrow |
 | **Roles** | HOST, Command, Squad leader, JTAC, Pilot and Member: everyone hears only what they need |
 | **Verified symbols** | The JTAC reports an enemy on the map, Command confirms, and only then every squad sees it |
 | **Mission** | A clock for everyone, air support, squad status and a final report |
@@ -92,7 +92,7 @@ Hovering a symbol shows what it means, who placed it and how long ago. After 10 
 
 ![The two EXFIL areas on the map](immagini/exfil-en.webp)
 
-The HOST can turn air support and squad reports off under **Options** and change game roles under **Roles**, without touching accounts or passwords.
+The HOST can turn air support and squad reports off under **Menu → Mission options** and change game roles under **Menu → Roles**, without touching accounts or passwords.
 
 ![Squad status and report](immagini/rapporti-en.webp)
 
