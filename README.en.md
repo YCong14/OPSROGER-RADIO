@@ -34,6 +34,8 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | **Mission** | A clock for everyone, air support, squad status and a final report |
 | **Deputies** | If the holder drops out, the deputy receives the post and confirms |
 | **Squad channels** | Red, Orange, Blue, Green and Yellow, with Command, Squad leaders, Air, All call and Briefing room, plus any moderators create |
+| **Dropped connection** | Your message is not lost: it goes out when you are back. If it is old, the radio asks first |
+| **Radio check** | Checks microphone, connection, channel and headphones in a few seconds |
 | **No talking over** | One person at a time per channel, so squads never block each other |
 | **Queued messages** | Channel busy? Your voice is recorded and sent as soon as it clears |
 | **Walkie-talkie effect** | Or light radio, or clean voice: everyone picks how others sound |

@@ -34,6 +34,8 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | **Missione** | Cronometro per tutti, supporto aereo, stato delle squadre e resoconto finale |
 | **Vice** | Se il titolare cade di linea, il vice riceve l'incarico e conferma |
 | **Canali delle squadre** | Rosso, Arancione, Blu, Verde e Giallo, con Comando, Capisquadra, Aria, Chiamata generale e Sala briefing, più quelli creati dai moderatori |
+| **Linea che cade** | La frase non si perde: parte quando torna la connessione. Se è vecchia, la radio chiede prima |
+| **Prova radio** | Controlla microfono, connessione, canale e cuffie in pochi secondi |
 | **Niente voci sovrapposte** | Una persona alla volta per canale: le squadre non si bloccano tra loro |
 | **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
 | **Effetto walkie-talkie** | Oppure radio leggera o voce pulita: ognuno sceglie come sentire gli altri |

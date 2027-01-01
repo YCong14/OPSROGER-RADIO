@@ -697,6 +697,11 @@ wss.on('connection', (ws, req) => {
     if (msg.type === 'hello') { await handleHello(client, msg); return; }
     if (!client.user) return;                                          // nothing else works until you've signed in
 
+    if (msg.type === 'hb') { sendTo(client, { type: 'hb', t: Number(msg.t) || 0 }); return; }      // la pagina chiede se la linea e' viva: non conta come attivita' e non tiene sveglio il server
+    if (msg.type === 'eco') {                                           // Prova radio: la voce torna solo a chi l'ha mandata, non si salva e non la sente nessun altro
+      const t = Date.now(); if (t - (client.ecoAt || 0) > 10_000) { client.ecoAt = t; client.ecoN = 0; } if (++client.ecoN > 60 || typeof msg.d !== 'string' || msg.d.length > 2600) return;
+      sendTo(client, { type: 'eco', n: msg.n | 0, d: msg.d }); return;
+    }
     if (msg.type === 'caps') {                                          // what this device can do (sent right after signing in)
       const opus = !!msg.opus;
       if (opus !== !!client.opus) { client.opus = opus; broadcastState(); }
