@@ -783,7 +783,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-15', APP_NEW = '1.0.0';      // APP_NEW: l'ultima versione dell'app per Windows
+  const PAGE_VER = 'opsr-16', APP_NEW = '1.0.0';      // APP_NEW: l'ultima versione dell'app per Windows
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a', INTERFONO: '#a78bfa' }; for (let i = 1; i <= 40; i++) SQUAD['INTERFONO ' + i] = SQUAD.INTERFONO;
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = { ...Object.fromEntries(OPS), copilota: 'Copilot', mitragliere: 'Door gunner' }, EQUIP = ['copilota', 'mitragliere'], isInt = (n) => String(n).startsWith('INTERFONO '), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -2419,7 +2419,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     const busy = busyIn(ch) ? (others.length ? { name: named(others[0]) } : floorNow ? { name: floorNow.name, on: floorNow.ch } : { name: 'Someone' }) : null;
     txt($('txch'), isJ ? cur : 'No channel'); $('txch').style.setProperty('--q', (isJ && SQUAD[cur]) || 'var(--faint)'); const dsc = $('txdesc'); txt(dsc, (isJ && ch && ch.desc) || ''); dsc.classList.toggle('hidden', !dsc.textContent);
     // The bar says what is happening and what to do. Where talking is done with a key, it names your key.
-    const tap = cfg.toggleTalk || (hk && hk.pressOnly), k = IS_DESKTOP ? (hk && hk.keys && hk.keys.talk ? ({ Mouse3: 'middle mouse', Mouse4: 'mouse back', Mouse5: 'mouse forward' }[hk.keys.talk] || hk.keys.talk) : 'your talk key') : cfg.keyName;
+    const tap = cfg.toggleTalk || (hk && hk.pressOnly), k = IS_DESKTOP ? (hk && hk.keys && hk.keys.talk ? ({ Mouse3: 'middle mouse', Mouse4: 'mouse back', Mouse5: 'mouse forward' }[hk.keys.talk] || prettyKey(hk.keys.talk)) : 'your talk key') : cfg.keyName;
     const how = IS_TOUCH ? (tap ? 'Tap' : 'Hold') : `${tap ? 'Press' : 'Hold'} ${k}`, stop = tap || touchLatched ? (IS_TOUCH ? 'Tap to stop' : `Press ${k} to stop`) : 'Let go to stop';
     $('app').classList.toggle('nap', !!sleeping);
     const sending = outbox && outbox.state !== 'wait'; if (touchLatched && ptt === 'idle') touchLatched = false;
@@ -2570,7 +2570,12 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
 
   // control tab (desktop hotkeys)
   const MOUSE_NAMES = { Mouse3: 'Middle mouse button', Mouse4: 'Mouse back button (4)', Mouse5: 'Mouse forward button (5)' };
-  const prettyKey = (a) => (MOUSE_NAMES[a] ? tr(MOUSE_NAMES[a]) : a.replace('Control', 'Ctrl').replace(/num(?=\d|add|sub|mult|div|dec)/, 'Num '));
+  // Su una tastiera italiana i simboli stanno in posti diversi da quella americana. L'app registra il tasto con il nome americano del suo codice Windows:
+  // qui si passa dal codice Windows (keyCode) a quel nome, e si ricorda che cosa c'e' scritto davvero sul tasto.
+  const OEM = { 186: ['Semicolon', ';'], 187: ['Equal', '='], 188: ['Comma', ','], 189: ['Minus', '-'], 190: ['Period', '.'], 191: ['Slash', '/'], 192: ['Backquote', '`'], 219: ['BracketLeft', '['], 220: ['Backslash', '\\'], 221: ['BracketRight', ']'], 222: ['Quote', "'"] };
+  const hkCap = store.get('hkCap', {}) || {};
+  const winCode = (e) => { const o = OEM[e.keyCode]; if (o) { if (!e.shiftKey && !e.altKey && e.key && e.key.length === 1) { hkCap[o[1]] = e.key.toUpperCase(); store.set('hkCap', hkCap); } return o[0]; } return e.keyCode >= 65 && e.keyCode <= 90 ? 'Key' + String.fromCharCode(e.keyCode) : e.code; };
+  const prettyKey = (a) => (MOUSE_NAMES[a] ? tr(MOUSE_NAMES[a]) : a.replace(/[^+]$/, (c) => hkCap[c] || c).replace('Control', 'Ctrl').replace(/num(?=\d|add|sub|mult|div|dec)/, 'Num '));
   const keyLabel = (id) => (hk.keys[id] ? prettyKey(hk.keys[id]) + (hk.failed[id] ? ' ' + tr('(unavailable)') : '') : tr('Not set'));
   function captureKey(id, done) {
     const kb = done.kbd, old = kb.textContent; kb.textContent = tr('Press a key…'); kb.classList.remove('none'); kb.classList.add('capturing');
@@ -2580,7 +2585,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
       e.preventDefault(); e.stopPropagation();
       finish();
       if (e.code === 'Escape') { kb.textContent = old; return; }
-      const r = await window.bhr.setHotkey(id, { code: e.code, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey });
+      const r = await window.bhr.setHotkey(id, { code: winCode(e), ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey });
       hk = r; if (!r.ok) toast(r.error);
       renderHotkeys();
     };
