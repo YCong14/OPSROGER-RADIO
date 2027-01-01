@@ -36,21 +36,23 @@ window.MISSIONE = (O) => {
   // Mai ridisegnare sotto il dito: il clic andrebbe perso. Si aspetta che il pulsante venga lasciato.
   let premuto = 0, dopo = null; const poi = (f) => { if (premuto && Date.now() - premuto < 2000) (dopo = dopo || new Set()).add(f); else f(); };
   addEventListener('pointerdown', () => { premuto = Date.now(); }, true); ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => { setTimeout(() => { premuto = 0; const d = dopo; dopo = null; if (d) d.forEach((f) => f()); }, 30); }, true));
-  let barF = ''; const firmaBar = () => (!M || !O.me() ? '' : JSON.stringify([M.on, M.start, M.name, M.end, M.host, M.cmd, M.opts, M.acts, M.offer, M.back, M.hand, M.handing, M.mysquad, M.invite, !!M.roles, M.crew && [M.crew.lead, M.crew.pilot, M.crew.cmd, M.crew.m], M.reps.length, M.cmd ? Object.values(M.sit || {}).map(rossi) : M.sit]));
+  // Su computer, con la mappa aperta, la barra sta nell'intestazione e i comandi meno usati vanno nel Menu.
+  const menu = $('misMenu'); function posto() { const c = O.compatta(), h = document.querySelector('header'); if (c !== (bar.parentElement === h)) { if (c) h.insertBefore(bar, $('menuWrap')); else avv.before(bar); } return c; }
+  let barF = ''; const firmaBar = () => (!M || !O.me() ? '' : JSON.stringify([O.compatta(), M.on, M.start, M.name, M.end, M.host, M.cmd, M.opts, M.acts, M.offer, M.back, M.hand, M.handing, M.mysquad, M.invite, !!M.roles, M.crew && [M.crew.lead, M.crew.pilot, M.crew.cmd, M.crew.m], M.reps.length, M.cmd ? Object.values(M.sit || {}).map(rossi) : M.sit]));
   function barra() {
     const f = firmaBar(); if (f === barF && f) return; barF = f;
-    bar.textContent = ''; avv.textContent = ''; if (!M || !O.me()) { bar.classList.add('hidden'); return; }
-    const puoi = M.end, reps = M.reps.length; if (!M.on && !puoi && !reps && !M.crew && !M.roles && !M.invite) { bar.classList.add('hidden'); return; } bar.classList.remove('hidden'); bar.classList.toggle('on', M.on);
+    const C = posto(), poco = C ? menu : bar; menu.textContent = ''; bar.textContent = ''; avv.textContent = ''; if (!M || !O.me()) { bar.classList.add('hidden'); return; }
+    const puoi = M.end, reps = M.reps.length; if (!M.on && !puoi && !reps && !M.crew && !M.roles && !M.invite && !C) { bar.classList.add('hidden'); return; } bar.classList.remove('hidden'); bar.classList.toggle('on', M.on);
     if (M.on) { bar.append(orologio); if (M.name) bar.append(el('span', 'misN', M.name)); M.acts.forEach((a) => bar.append(el('span', 'misV', `${a.by} · ${ruolo(a.post)}`))); } else bar.append(el('span', 'misN', puoi || !reps ? L('Missione non iniziata', 'Mission not started') : L('Ultima missione conclusa', 'Last mission ended')));
     bar.append(el('span', 'misS'));
     if (M.crew && M.crew.lead) bar.append(btn(L('Equipaggio', 'Crew') + (M.crew.m.length ? ` ${M.crew.m.length}/3` : ''), apriEquipaggio));
     if (M.crew && !M.crew.lead) { const io = M.crew.m.find((q) => q.mine) || {}; bar.append(el('span', 'misV', `${ruolo(io.post || '')} · ${M.crew.pilot}${M.crew.cmd ? ' ★' : ''}`), btn(L('Lascia equipaggio', 'Leave crew'), async () => { if (await ask({ title: L('Lasciare l’equipaggio?', 'Leave the crew?'), text: L('Torni al ruolo che avevi prima.', 'You go back to the role you had before.'), ok: L('Lascia', 'Leave') })) manda('crew_leave'); })); }
-    if (M.roles) bar.append(btn(L('Ruoli', 'Roles'), apriRuoli));
+    if (M.roles) poco.append(btn(L('Ruoli', 'Roles'), apriRuoli));
     if (M.mysquad) { const s = M.sit[M.mysquad]; bar.append(btn(L('Rapporto squadra', 'Squad report'), apriRapporto, 'ghost' + (s && s.ask ? ' ora' : ''))); }
     if (M.cmd && M.opts.sit) { const l = Object.values(M.sit || {}), b = btn(L('Squadre', 'Squads'), apriSquadre); if (l.some((s) => rossi(s) === 2)) b.append(el('i', 'pal r')); else if (l.some((s) => rossi(s) === 1)) b.append(el('i', 'pal g')); bar.append(b); }
-    if (reps) bar.append(btn(L('Resoconti', 'Reports'), apriResoconti));
-    if (M.host) bar.append(btn(L('Opzioni', 'Options'), apriOpzioni));
-    if (M.hand) bar.append(btn(L('Passa il comando', 'Hand over'), async () => { if (await ask({ title: L('Passare il comando al vice?', 'Hand over to your deputy?'), text: L('Il vice deve confermare. Puoi riprenderti il posto quando vuoi.', 'Your deputy has to confirm. You can take it back any time.'), ok: L('Passa il comando', 'Hand over') })) manda('vice_hand'); }));
+    if (reps) poco.append(btn(L('Resoconti', 'Reports'), apriResoconti));
+    if (M.host) poco.append(btn(C ? L('Opzioni missione', 'Mission options') : L('Opzioni', 'Options'), apriOpzioni));
+    if (M.hand) poco.append(btn(L('Passa il comando', 'Hand over'), async () => { if (await ask({ title: L('Passare il comando al vice?', 'Hand over to your deputy?'), text: L('Il vice deve confermare. Puoi riprenderti il posto quando vuoi.', 'Your deputy has to confirm. You can take it back any time.'), ok: L('Passa il comando', 'Hand over') })) manda('vice_hand'); }));
     if (puoi) bar.append(M.on ? btn(L('Fine missione', 'End mission'), fine, 'ghost fin') : btn(L('Inizio missione', 'Start mission'), inizio, 'ghost pri'));
     const riga = (t, ...b) => { const d = el('div', 'misA'); d.append(el('span', '', t), ...b); avv.append(d); };
     if (M.invite) riga(L(`${M.invite.by} ti vuole nel suo equipaggio come ${ruolo(M.invite.post)}.`, `${M.invite.by} wants you in the crew as ${ruolo(M.invite.post)}.`), btn(L('Accetto', 'Accept'), () => manda('crew_yes'), 'btnO'), btn(L('No', 'No'), () => manda('crew_no'), 'ghost'));
@@ -213,6 +215,7 @@ window.MISSIONE = (O) => {
   return {
     get cas() { return (M && M.cas) || []; }, get med() { return (M && M.med) || []; }, get exf() { return (M && M.exf) || null; }, get ask() { return !!(M && M.ask); }, get opts() { return (M && M.opts) || {}; },
     msg(m) { if (m.type === 'mis') { skew = m.now - Date.now(); M = m.m; poi(barra); if (vista === 'sq') { if (M.cmd && M.opts.sit) poi(dipSq); else chiudi(); } if (vista === 'eq') { if (M.crew && M.crew.lead) poi(dipEq); else chiudi(); } if (vista === 'ru') { if (M.roles) poi(dipEq); else chiudi(); } } else if (m.type === 'mis_news') notizia(m); else if (m.type === 'mis_err') toast(ERR[m.why] || ERR.bad); else if (m.type === 'mis_rep') mostra(m.r); },
+    ridisegna() { barF = '-'; barra(); },
     esci() { M = null; barF = '-'; barra(); chiudi(); },
   };
 };

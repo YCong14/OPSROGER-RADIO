@@ -21,7 +21,7 @@
     'Username': 'Nome utente', 'Password': 'Password', 'Sign in': 'Accedi',
     'A moderator gives you your account. Voice is encrypted on its way to the {R} server, but not end to end.': "L'account te lo dà un moderatore. La voce è protetta fino al server, ma chi gestisce il server potrebbe tecnicamente ascoltarla.",
     'On iPhone, tap Share, then': 'Su iPhone tocca Condividi, poi', 'Add to Home Screen': 'Aggiungi alla schermata Home', ', and open {R} from there.': ', e apri {R} da lì.',
-    'Moderate': 'Modera', 'History': 'Cronologia', 'Settings': 'Impostazioni', 'Restart & install': 'Riavvia e installa', 'Stay connected': 'Resta connesso', 'Reconnect': 'Riconnetti',
+    'Channels': 'Canali', 'Menu': 'Menu', 'Hide the map': 'Nascondi la mappa', 'Moderate': 'Modera', 'History': 'Cronologia', 'Settings': 'Impostazioni', 'Restart & install': 'Riavvia e installa', 'Stay connected': 'Resta connesso', 'Reconnect': 'Riconnetti',
     'Replay': 'Riascolta', 'Deafen': 'Silenzia', 'Cancel': 'Annulla', 'Back': 'Indietro', 'Home': 'Inizio', 'Add': 'Aggiungi', 'Talk here': 'Parla qui',
     'One person at a time on each channel': 'Una persona alla volta per canale', 'One person at a time on the whole radio': 'Una persona alla volta su tutta la radio', 'Open net: everyone at once': 'Rete aperta: tutti insieme',
     'Moderator panel': 'Pannello moderatori', 'People': 'Persone', 'Joint ops': 'Alleati', 'Online': 'In linea', 'Log': 'Registro', 'On this channel': 'Su questo canale',

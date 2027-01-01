@@ -338,6 +338,26 @@
     body.hasmap #misBar { padding: 4px 10px; } body.hasmap #misBar .ghost { height: 36px; padding: 0 10px; }
   }
 
+  /* ---- pagina con la mappa su computer: una barra in alto, canali in una striscia, il resto nel Menu ---- */
+  #chApri, #menuWrap, #chVelo { display: none; }
+  @media (min-width: 860px) {
+    body.hasmap #app { grid-template-columns: 58px minmax(0, 1fr); } body.hasmap header .brand { display: none; } body.hasmap header .me { margin: 0 8px 0 10px; flex: none; }
+    body.hasmap header > :is(#adminBtn, #histBtn, #gear, #mapBtn) { display: none; } body.hasmap:has(#app:not([data-page=home])) header > #mapBtn { display: flex; margin-left: auto; }
+    body.hasmap header #misBar { flex: 1; min-width: 0; flex-wrap: nowrap; padding: 0 0 0 12px; border: 0; border-left: 1px solid var(--line); background: none; } body.hasmap header #misBar .ghost { height: 34px; flex: none; } body.hasmap header .misN { max-width: 220px; } body.hasmap header .misV { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.hasmap #menuWrap { display: block; position: relative; margin-left: auto; flex: none; } body.hasmap header #misBar:not(.hidden) ~ #menuWrap { margin-left: 8px; }
+    #menuBtn { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 13px; border-radius: 10px; background: var(--s2); font-weight: 600; font-size: 13.5px; } #menuBtn:hover, #menuBtn[aria-expanded=true] { background: var(--s3); }
+    #menuBox { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 232px; padding: 6px; border-radius: 14px; background: #161513; box-shadow: 0 0 0 1px var(--line), 0 16px 44px rgba(0,0,0,.65); } #menuBox[hidden] { display: none; }
+    #menuBox button { width: 100%; height: 40px; display: flex; align-items: center; gap: 11px; padding: 0 12px; border-radius: 9px; background: none; color: var(--text); font-size: 14.5px; font-weight: 500; text-align: left; } #menuBox button:hover, #menuBox button:focus-visible { background: var(--s3); } #menuBox .ic { width: 19px; height: 19px; color: var(--dim); } #menuBox button.hidden { display: none; }
+    #menuBox #misMenu .ghost { justify-content: flex-start; color: var(--text); font-weight: 500; } #misMenu:not(:empty) { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+    body.hasmap .chs { position: relative; z-index: 6; background: #0a0a0a; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+    body.hasmap #chApri { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: sticky; bottom: -10px; margin: auto 0 -10px; padding: 6px 0 9px; min-height: 48px; flex: none; background: #0a0a0a; border-top: 1px solid var(--line); color: var(--dim); font-size: 11.5px; font-weight: 600; } #chApri:hover { color: var(--text); } #chApri .ic { width: 18px; height: 18px; }
+    body.hasmap:not(.canali) .chs { padding: 6px 5px 10px; scrollbar-width: none; overflow-x: hidden; } body.hasmap:not(.canali) .chs :is(.nm, kbd, .peek, .tog, .posbox, .sec, #addForm), body.hasmap:not(.canali) .ch:not(.joined) { display: none !important; }
+    body.hasmap:not(.canali) .ch { justify-content: center; min-height: 42px; padding: 0; margin-bottom: 2px; } body.hasmap:not(.canali) .ch .num { display: grid !important; width: 32px; height: 32px; } body.hasmap:not(.canali) .ch.talking .num { box-shadow: 0 0 0 2px var(--q); }
+    body.hasmap:not(.canali) .rosterbox { display: none !important; }
+    body.canali.hasmap :is(.chs, .rosterbox) { width: 312px; } body.canali.hasmap .rosterbox { z-index: 6; background: #0a0a0a; position: relative; }
+    body.canali.hasmap #chVelo { display: block; grid-column: 2; grid-row: 3 / span 3; z-index: 5; background: rgba(0,0,0,.45); }
+  }
+
   /* ---- la missione (missione.js) ---- */
   #misBar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 7px 20px; border-bottom: 1px solid var(--line); font-size: 14px; } #misBar.hidden { display: none; } #misBar.on { background: color-mix(in srgb, var(--accent) 8%, transparent); } #misBar .misS { flex: 1; }
   .misT { font: 600 17px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--accent); letter-spacing: .02em; } .misN { color: var(--text); font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .misV { padding: 3px 9px; border-radius: 7px; background: var(--t-accent); color: var(--accent); font-size: 12.5px; font-weight: 600; }
@@ -365,7 +385,7 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.500 6.500v13.500L9 17.500l6 2.500 5.500-2.500V4L15 6.500zM9 4v13.500M15 6.500V20"/></symbol>
-<symbol id="i-wide" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-radio" viewBox="0 0 24 24"><path d="M8.500 7.500V2.500M8 7.500h8a1.5 1.5 0 0 1 1.5 1.500v11a1.5 1.5 0 0 1-1.5 1.500H8A1.5 1.500 0 0 1 6.500 20V9A1.5 1.500 0 0 1 8 7.500zM9.500 11h5M9.500 14h5M10.500 18h3"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.4-3.4 2.9-5.4 6.2-5.4s5.8 2 6.2 5.400M15.5 4.900a3.4 3.4 0 0 1 0 6.200M17.8 14.500c2 .8 3.2 2.5 3.5 5"/></symbol>
@@ -427,10 +447,10 @@
     <img class="crest" src="/unidb.webp" alt=""><span class="brand" data-noi18n>OPSROGER Radio</span>
     <div class="me"><span class="dot" id="conn"></span><span id="meName"></span><span class="rolebadge hidden" id="meRole"></span><span id="meOp" class="tg op hidden" data-noi18n></span></div>
     <button class="icb hidden" id="mapBtn" type="button" title="Show or hide the map" aria-pressed="false"><svg class="ic"><use href="#i-map"/></svg><span class="tx">Map</span><b id="mapN" class="hidden" data-noi18n></b></button>
-    <button class="icb" id="largaBtn" type="button" title="Hide the channels and make the map wider" aria-label="Wide map" aria-pressed="false"><svg class="ic"><use href="#i-wide"/></svg><span class="tx">Wide map</span></button>
     <button class="icb hidden" id="adminBtn" type="button" title="Moderator panel" aria-label="Moderator panel"><svg class="ic"><use href="#i-shield"/></svg><span class="tx">Moderate</span></button>
     <button class="icb" id="histBtn" type="button" title="Message history" aria-label="Message history"><svg class="ic"><use href="#i-clock"/></svg><span class="tx">History</span></button>
     <button class="icb" id="gear" type="button" title="Settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg><span class="tx">Settings</span></button>
+    <div id="menuWrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuBox"><svg class="ic"><use href="#i-menu"/></svg><span>Menu</span></button><div id="menuBox" hidden><div id="misMenu" data-noi18n></div><button type="button" data-go="histBtn"><svg class="ic"><use href="#i-clock"/></svg><span>History</span></button><button type="button" data-go="adminBtn"><svg class="ic"><use href="#i-shield"/></svg><span>Moderate</span></button><button type="button" data-go="gear"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></button><button type="button" data-go="mapBtn"><svg class="ic"><use href="#i-map"/></svg><span>Hide the map</span></button></div></div>
   </header>
   <div class="strips">
     <div class="updbar hidden" id="updbar"><span id="updtxt"></span><button id="updbtn" type="button">Restart &amp; install</button></div>
@@ -468,7 +488,9 @@
       <input type="text" id="newch" maxlength="20" placeholder="Create or join a channel by name" aria-label="Channel name" autocomplete="off">
       <button class="ghost" type="submit">Add</button>
     </form>
+    <button id="chApri" type="button" aria-expanded="false"><span id="chApriTx">Channels</span><svg class="ic"><use id="chApriIc" href="#i-down"/></svg></button>
   </section>
+  <div id="chVelo"></div>
 
   <!-- Channel page: everyone who is in a channel (the people button on a channel, or double-click it) -->
   <section class="chpage hidden" id="pageChannel">
@@ -759,7 +781,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-12';
+  const PAGE_VER = 'opsr-13';
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a', INTERFONO: '#a78bfa' }; for (let i = 1; i <= 40; i++) SQUAD['INTERFONO ' + i] = SQUAD.INTERFONO;
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = { ...Object.fromEntries(OPS), copilota: 'Copilot', mitragliere: 'Door gunner' }, EQUIP = ['copilota', 'mitragliere'], isInt = (n) => String(n).startsWith('INTERFONO '), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -1638,10 +1660,10 @@
   const sigs = new Map(); let sigSkew = 0, abortFile = false;
   const power = () => (!myOp ? '' : myOp.act ? { vhost: 'host', vcom: 'comando', vcapo: 'capo' }[myOp.role] || myOp.role : myOp.role);     // un vice in carica vale come il titolare
   const commands = () => ['host', 'comando'].includes(power());
-  const mission = window.MISSIONE({ el, send: (m) => send(m), toast: (a, b) => toast(a, b), ask, $, SOUNDS, tone, deaf: () => selfDeaf, me: () => me, abortFile: () => abortFile });
+  const mission = window.MISSIONE({ el, send: (m) => send(m), toast: (a, b) => toast(a, b), ask, $, SOUNDS, tone, deaf: () => selfDeaf, me: () => me, abortFile: () => abortFile, compatta: () => compatta() });
   function tellSigs(first) {
     const cs = mission.cas, md = mission.med, P = power(), n = (!me ? 0 : commands() ? md.filter((c) => c.st === 'pok').length : ['pilota', ...EQUIP].includes(P) ? md.filter((c) => c.st === 'req' || c.mypil).length : 0) + (!me ? 0 : commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length + cs.filter((c) => c.st === 'req').length : ['pilota', ...EQUIP].includes(P) ? cs.filter((c) => c.st === 'auth' || c.mypil).length : P === 'jtac' ? cs.filter((c) => c.st === 'done').length : 0); $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
-    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], med: me ? md : [], exf: (me && mission.exf) || null, ask: !!me && mission.ask, opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first }, mapUrl);
+    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], med: me ? md : [], exf: (me && mission.exf) || null, ask: !!me && mission.ask, opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first, lang: document.documentElement.lang }, mapUrl);
   }
   const SIG_ERR = { role: 'Your role cannot do that on the map.', gone: 'That symbol is no longer there.', many: 'Too many reports waiting. Wait for Command.', full: 'Too many symbols on the map. Remove some first.', bad: 'The map could not send that symbol.' };
   function onSig(m) {
@@ -1655,15 +1677,25 @@
   }
   function showMap(on, save) {
     on = !!(on && mapUrl); document.body.classList.toggle('hasmap', on); $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on);
-    if (save) store.set('map', on);
+    if (save) store.set('map', on); mission.ridisegna(); if (!on) chiudiTendine();
     if (on && !mapFrame) { mapFrame = document.createElement('iframe'); mapFrame.title = 'OPSROGER-TAK'; mapFrame.allow = 'clipboard-write; fullscreen'; mapFrame.src = mapUrl + '/'; $('mapBox').append(mapFrame); }
   }
-  const larga = (on) => { document.body.classList.toggle('larga', on); $('largaBtn').classList.toggle('on', on); $('largaBtn').setAttribute('aria-pressed', on); }; larga(!!store.get('larga', false)); $('largaBtn').onclick = () => { const on = !document.body.classList.contains('larga'); store.set('larga', on); larga(on); };
+  // Computer con la mappa: canali nella striscia e comandi meno usati nel Menu. La mappa e' un iframe: cliccandoci la finestra perde il fuoco, ed e' il segnale per chiudere.
+  const canali = (on) => { document.body.classList.toggle('canali', on); $('chApri').setAttribute('aria-expanded', on); txt($('chApriTx'), on ? 'Close' : 'Channels'); $('chApriIc').setAttribute('href', on ? '#i-up' : '#i-down'); };
+  const menu = (on) => { if (on) document.querySelector('#menuBox [data-go=adminBtn]').classList.toggle('hidden', $('adminBtn').classList.contains('hidden')); $('menuBox').hidden = !on; $('menuBtn').setAttribute('aria-expanded', on); };
+  const chiudiTendine = () => { if (!$('menuBox').hidden) menu(false); if (document.body.classList.contains('canali')) { if (editCh) return; canali(false); } };
+  $('chApri').onclick = () => { const on = !document.body.classList.contains('canali'); if (!on && editCh) { editCh = false; renderChannels(); } canali(on); }; $('chVelo').onclick = chiudiTendine; $('menuBtn').onclick = () => menu($('menuBox').hidden);
+  $('menuBox').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; menu(false); if (b.dataset.go) $(b.dataset.go).click(); });
+  addEventListener('pointerdown', (e) => { if (!$('menuBox').hidden && !e.target.closest('#menuWrap')) menu(false); if (!e.target.closest('.chs, .rosterbox, .modal') && e.target.closest('.console, header, #mapBox')) { if (!editCh) canali(false); } }, true);
+  addEventListener('blur', () => setTimeout(() => { if (document.activeElement === mapFrame) chiudiTendine(); }, 0));
+  addEventListener('keydown', (e) => { if (e.key !== 'Escape' || ($('menuBox').hidden && !document.body.classList.contains('canali')) || document.querySelector('.modal:not(.hidden)')) return; e.preventDefault(); e.stopImmediatePropagation(); const m = !$('menuBox').hidden; chiudiTendine(); $(m ? 'menuBtn' : 'chApri').focus({ focusVisible: false }); }, true);
+  const compatta = () => document.body.classList.contains('hasmap') && isWide(); matchMedia('(min-width: 860px)').addEventListener('change', () => mission.ridisegna());
   $('mapBtn').onclick = () => { const on = !document.body.classList.contains('hasmap'); if (on || basePage().p === 'home') showMap(on, true); if (basePage().p !== 'home') { showMap(true, true); go({ p: 'home' }); } };
   window.addEventListener('message', (e) => {
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== mapUrl || !e.data) return;
     if (e.data.opsr === 'mis' && me) { const { act, id, sig, kind, dir, size, near, note, why, res, map, x, y, lie, walk, sec, mark } = e.data; if (/^(cas|med|exf)_/.test(act)) send({ type: 'mis', act, id, sig, kind, dir, size, near, note, why, res, map, x, y, lie, walk, sec, mark }); return; }
     if (e.data.opsr === 'sig' && me) { const { act, id, map, x, y, sidc, std, n, sure, note, why } = e.data; return send({ type: 'sig', act, id, map, x, y, sidc, std, n, sure, note, why }); }
+    if (e.data.opsr === 'clic') return chiudiTendine();
     if (e.data.opsr === 'ciao') { tellSigs(true); return tellMap(); }                 // la mappa si e' aperta: le dico qual e' il tasto
     if (e.data.opsr !== 'ptt' || !me) return;
 talkKey(e.data.code || cfg.key, !!e.data.down);
@@ -2218,7 +2250,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     num.type = 'text'; num.inputMode = 'numeric'; num.maxLength = 2; num.dataset.name = name; num.setAttribute('aria-label', `Position of ${name}`); up.setAttribute('aria-label', `Move ${name} up`); down.setAttribute('aria-label', `Move ${name} down`);
     peek.title = `See who is on ${name}`; peek.setAttribute('aria-label', peek.title);
     const at = () => joinedList().indexOf(name) + 1;
-    row.tabIndex = 0; row.setAttribute('role', 'button');
+    row.tabIndex = 0; row.setAttribute('role', 'button'); row.title = name; row.setAttribute('aria-label', name);
     row.onclick = () => {
       if (editCh && joined.has(name)) return;
       if (joined.has(name)) { if (right(name) < 2) toast(`You can only listen on ${name}.`, 'info'); else selectTx(name); return; }                    // instant
