@@ -87,6 +87,10 @@ Passando il mouse su un simbolo si legge cosa significa, chi l'ha messo e quanti
 - **Vice HOST, Vice Comando e Vice caposquadra:** sentono gli stessi canali del titolare e subentrano se cade di linea per 10 secondi, dopo aver confermato.
 - **Equipaggi:** un Pilota invita fino a tre Piloti o Membri come copilota o mitragliere. Il copilota risponde agli attacchi e prende i comandi se il Pilota cade di linea. Ogni equipaggio ha il suo **Interfono**, che HOST e Comando possono ascoltare.
 - **Fine missione:** due conferme, poi la mappa si azzera e tutti ricevono il resoconto, da copiare per Discord, da copiare per un documento o da scaricare in Word (.docx). Registra chi entra e chi esce e le azioni di ciascuno, mai le voci.
+- **Evacuazione feriti:** il Caposquadra o il JTAC chiede l'elicottero, il Pilota dà l'ok, il Comando conferma. La zona **EXFIL FERITI** è un cerchio verde tratteggiato con una croce.
+- **Uscita:** Comando e HOST mettono la zona **EXFIL FINE MISSIONE**, un cerchio verde tratteggiato con una bandiera. La vedono tutti.
+
+![Le due zone EXFIL sulla mappa](immagini/exfil.webp)
 
 L'HOST può spegnere supporto aereo e rapporti in **Opzioni** e cambiare i ruoli di gioco in **Ruoli**, senza toccare account e password.
 

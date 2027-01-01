@@ -87,6 +87,10 @@ Hovering a symbol shows what it means, who placed it and how long ago. After 10 
 - **Deputy HOST, Deputy Command and Deputy squad leader:** they hear the same channels as the holder and step in if the holder drops out for 10 seconds, after confirming.
 - **Crews:** a Pilot invites up to three Pilots or Members as copilot or door gunner. The copilot answers strikes and takes the controls if the Pilot drops out. Each crew has its own **Intercom**, which HOST and Command can listen to.
 - **End mission:** two confirmations, then the map is cleared and everyone gets the report, to copy for Discord, copy for a document or download as Word (.docx). It records who joined and left and what each person did, never voices.
+- **Wounded evacuation:** the Squad leader or JTAC requests the helicopter, the Pilot accepts, Command confirms. **EXFIL WOUNDED** is a dashed green circle with a cross.
+- **Exit:** Command and HOST set **EXFIL END OF MISSION**, a dashed green circle with a flag. Everyone sees it.
+
+![The two EXFIL areas on the map](immagini/exfil-en.webp)
 
 The HOST can turn air support and squad reports off under **Options** and change game roles under **Roles**, without touching accounts or passwords.
 
