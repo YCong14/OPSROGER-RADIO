@@ -781,7 +781,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-13';
+  const PAGE_VER = 'opsr-14';
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a', INTERFONO: '#a78bfa' }; for (let i = 1; i <= 40; i++) SQUAD['INTERFONO ' + i] = SQUAD.INTERFONO;
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = { ...Object.fromEntries(OPS), copilota: 'Copilot', mitragliere: 'Door gunner' }, EQUIP = ['copilota', 'mitragliere'], isInt = (n) => String(n).startsWith('INTERFONO '), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -1657,13 +1657,13 @@
   let mapUrl = '', mapFrame = null;
   const tellMap = () => { if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'tasto', code: cfg.key, altri: quickNow().map((n) => quickKey(n).c) }, mapUrl); };
   // I simboli militari sulla mappa: li tiene il server della radio (lib/segnali.js), qui passano alla mappa e tornano indietro.
-  const sigs = new Map(); let sigSkew = 0, abortFile = false;
+  const sigs = new Map(); let sigSkew = 0, abortFile = false, mapRoom = '';
   const power = () => (!myOp ? '' : myOp.act ? { vhost: 'host', vcom: 'comando', vcapo: 'capo' }[myOp.role] || myOp.role : myOp.role);     // un vice in carica vale come il titolare
   const commands = () => ['host', 'comando'].includes(power());
-  const mission = window.MISSIONE({ el, send: (m) => send(m), toast: (a, b) => toast(a, b), ask, $, SOUNDS, tone, deaf: () => selfDeaf, me: () => me, abortFile: () => abortFile, compatta: () => compatta() });
+  const mission = window.MISSIONE({ el, send: (m) => send(m), toast: (a, b) => toast(a, b), ask, $, SOUNDS, tone, deaf: () => selfDeaf, me: () => me, abortFile: () => abortFile, compatta: () => compatta(), mapRoom: () => mapRoom });
   function tellSigs(first) {
     const cs = mission.cas, md = mission.med, P = power(), n = (!me ? 0 : commands() ? md.filter((c) => c.st === 'pok').length : ['pilota', ...EQUIP].includes(P) ? md.filter((c) => c.st === 'req' || c.mypil).length : 0) + (!me ? 0 : commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length + cs.filter((c) => c.st === 'req').length : ['pilota', ...EQUIP].includes(P) ? cs.filter((c) => c.st === 'auth' || c.mypil).length : P === 'jtac' ? cs.filter((c) => c.st === 'done').length : 0); $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
-    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], med: me ? md : [], exf: (me && mission.exf) || null, ask: !!me && mission.ask, opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first, lang: document.documentElement.lang }, mapUrl);
+    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], med: me ? md : [], exf: (me && mission.exf) || null, ask: !!me && mission.ask, room: me && mission.room ? { code: mission.room, name: me.name, squad: (myOp && myOp.squad) || '' } : null, opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first, lang: document.documentElement.lang }, mapUrl);
   }
   const SIG_ERR = { role: 'Your role cannot do that on the map.', gone: 'That symbol is no longer there.', many: 'Too many reports waiting. Wait for Command.', full: 'Too many symbols on the map. Remove some first.', bad: 'The map could not send that symbol.' };
   function onSig(m) {
@@ -1678,7 +1678,7 @@
   function showMap(on, save) {
     on = !!(on && mapUrl); document.body.classList.toggle('hasmap', on); $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on);
     if (save) store.set('map', on); mission.ridisegna(); if (!on) chiudiTendine();
-    if (on && !mapFrame) { mapFrame = document.createElement('iframe'); mapFrame.title = 'OPSROGER-TAK'; mapFrame.allow = 'clipboard-write; fullscreen'; mapFrame.src = mapUrl + '/'; $('mapBox').append(mapFrame); }
+    if (on && !mapFrame) { mapFrame = document.createElement('iframe'); mapFrame.title = 'OPSROGER-TAK'; mapFrame.allow = 'clipboard-write; fullscreen; screen-wake-lock'; mapFrame.src = mapUrl + '/'; $('mapBox').append(mapFrame); }
   }
   // Computer con la mappa: canali nella striscia e comandi meno usati nel Menu. La mappa e' un iframe: cliccandoci la finestra perde il fuoco, ed e' il segnale per chiudere.
   const canali = (on) => { document.body.classList.toggle('canali', on); $('chApri').setAttribute('aria-expanded', on); txt($('chApriTx'), on ? 'Close' : 'Channels'); $('chApriIc').setAttribute('href', on ? '#i-up' : '#i-down'); };
@@ -1695,6 +1695,7 @@
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== mapUrl || !e.data) return;
     if (e.data.opsr === 'mis' && me) { const { act, id, sig, kind, dir, size, near, note, why, res, map, x, y, lie, walk, sec, mark } = e.data; if (/^(cas|med|exf)_/.test(act)) send({ type: 'mis', act, id, sig, kind, dir, size, near, note, why, res, map, x, y, lie, walk, sec, mark }); return; }
     if (e.data.opsr === 'sig' && me) { const { act, id, map, x, y, sidc, std, n, sure, note, why } = e.data; return send({ type: 'sig', act, id, map, x, y, sidc, std, n, sure, note, why }); }
+    if (e.data.opsr === 'stanza') { mapRoom = typeof e.data.code === 'string' && /^[a-z0-9-]{1,24}$/.test(e.data.code) ? e.data.code : ''; return; }      // in che stanza sono io adesso
     if (e.data.opsr === 'clic') return chiudiTendine();
     if (e.data.opsr === 'ciao') { tellSigs(true); return tellMap(); }                 // la mappa si e' aperta: le dico qual e' il tasto
     if (e.data.opsr !== 'ptt' || !me) return;
@@ -1980,6 +1981,28 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     return box;
   }
 
+  // ---------- copia degli account: nomi, ruoli e squadre, MAI le password ----------
+  // Serve se il database va perso: si rilegge il file, si ricreano gli account che mancano e ognuno riceve una password nuova.
+  function backupCard() {
+    const it = document.documentElement.lang === 'it', L = (a, b) => (it ? a : b), card = el('div', 'ad-card'); card.dataset.noi18n = '';
+    card.append(el('h4', '', L('Copia di sicurezza', 'Backup')), el('p', 'note', L('Salva l’elenco degli account con ruoli e squadre, senza password. Se il database si perde, lo rileggi qui: gli account che mancano tornano con una password nuova.', 'Save the list of accounts with roles and squads, without passwords. If the database is lost, load it here: missing accounts come back with a new password.')));
+    const row = el('div', 'row'), file = el('input'), go = mkBtn(L('Ripristina da un file', 'Restore from a file'), '', () => file.click()); row.style.flexWrap = 'wrap'; row.style.gap = '8px'; file.type = 'file'; file.accept = '.json,application/json'; file.hidden = true;
+    row.append(mkBtn(L('Salva l’elenco', 'Save the list'), '', () => {
+      const d = { app: 'opsroger-radio', kind: 'accounts', v: 1, date: new Date().toISOString(), users: adminData.users.filter((u) => u.role === 'user' || u.role === 'mod').map((u) => ({ username: u.username, role: u.role, opRole: (u.op && !u.op.of && u.op.role) || '', opSquad: (u.op && u.op.squad) || '', disabled: !!u.disabled })) };
+      const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); a.href = url; a.download = `OPSROGER-account-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000); toast(L(`Salvati ${d.users.length} account, senza password.`, `Saved ${d.users.length} accounts, without passwords.`), 'info');
+    }), go, file);
+    file.onchange = async () => {
+      const f = file.files[0]; file.value = ''; if (!f) return; let d = null; try { if (f.size < 1e6) d = JSON.parse(await f.text()); } catch {}
+      if (!d || d.app !== 'opsroger-radio' || d.kind !== 'accounts' || !Array.isArray(d.users)) { toast(L('Questo file non è una copia degli account.', 'This file is not an account backup.')); return; }
+      const have = new Set(adminData.users.map((u) => u.username.toLowerCase())), mods = me.user.role === 'admin', miss = d.users.slice(0, 300).filter((u) => u && typeof u.username === 'string' && !have.has(u.username.toLowerCase()) && (u.role === 'user' || (u.role === 'mod' && mods)));
+      if (!miss.length) { toast(L('Non manca nessun account.', 'No account is missing.'), 'info'); return; }
+      if (!await ask({ title: L(`Ricreare ${miss.length} account?`, `Recreate ${miss.length} accounts?`), text: miss.map((u) => u.username).join(', ').slice(0, 600) + L('. Ognuno riceve una password nuova: la vedrai una volta sola.', '. Each gets a new password, shown only once.'), ok: L('Ricrea', 'Recreate') })) return;
+      const out = [], no = []; go.disabled = true;
+      for (const u of miss) { const r = await adminCall('create_user', { username: u.username, role: u.role, password: '', opRole: String(u.opRole || ''), opSquad: String(u.opSquad || '') }); if (!r.ok) { no.push(u.username); continue; } out.push({ username: r.data.user.username, password: r.data.password, label: u.role === 'mod' ? 'Moderator' : 'Member' }); if (u.disabled) await adminCall('set_disabled', { userId: r.data.user.id, disabled: true }); }
+      go.disabled = false; if (out.length) showCreds(L('Account ricreati', 'Accounts recreated'), L('Copiali adesso: le password si vedono solo ora.', 'Copy them now: the passwords are shown only now.'), out); if (no.length) toast(L('Non ricreati: ', 'Not recreated: ') + no.join(', '));
+    };
+    card.append(row); return card;
+  }
   function renderAdminPeople(body) {
     const card = el('div', 'ad-card'); card.append(el('h4', '', 'Add a person'));
     const f = el('div', 'ad-form');
@@ -2006,7 +2029,7 @@ talkKey(e.data.code || cfg.key, !!e.data.down);
     const card2 = el('div', 'ad-card'); card2.append(el('h4', '', `${users.length} ${users.length === 1 ? 'account' : 'accounts'}`));
     if (!users.length) card2.append(el('div', 'ad-empty', 'Nobody matches.'));
     users.forEach((u) => card2.append(userRow(u)));
-    body.append(card2);
+    body.append(card2, backupCard());
   }
 
   function renderAdminJoint(body) {
