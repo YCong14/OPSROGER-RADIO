@@ -28,6 +28,7 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | Feature | How it works |
 |---|---|
 | **Map in the middle** | Hold **V** (or your own key) and talk even while using the map. The map takes about 80% of the page: channels sit in a strip that opens with an arrow |
+| **Single entry** | Command picks the map room once: everyone else presses Join, with name and squad ready |
 | **Roles** | HOST, Command, Squad leader, JTAC, Pilot and Member: everyone hears only what they need |
 | **Verified symbols** | The JTAC reports an enemy on the map, Command confirms, and only then every squad sees it |
 | **Mission** | A clock for everyone, air support, squad status and a final report |
@@ -37,7 +38,7 @@ Based on [Roger](https://github.com/Coloseal/Roger) by Coloseal. Unofficial fan 
 | **Queued messages** | Channel busy? Your voice is recorded and sent as soon as it clears |
 | **Walkie-talkie effect** | Or light radio, or clean voice: everyone picks how others sound |
 | **Replay** | Message history and a volume for each person |
-| **Accounts** | Created by moderators, in Italian and English |
+| **Accounts** | Created by moderators, in Italian and English. The list can be saved to a file, without passwords, and restored |
 
 ## Roles: who hears whom
 

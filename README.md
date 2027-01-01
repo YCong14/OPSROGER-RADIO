@@ -28,6 +28,7 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | Funzione | Come funziona |
 |---|---|
 | **Mappa al centro** | Si tiene premuto **V** (o il tasto scelto) e si parla anche mentre si usa la mappa. La mappa occupa circa l'80% della pagina: i canali stanno in una striscia che si apre con una freccia |
+| **Ingresso unico** | Il Comando sceglie la stanza della mappa una volta: gli altri premono Entra, con nome e squadra già pronti |
 | **Ruoli** | HOST, Comando, Caposquadra, JTAC, Pilota e Membro: ognuno sente solo ciò che gli serve |
 | **Simboli verificati** | Il JTAC segnala un nemico sulla mappa, il Comando conferma e solo allora lo vedono tutte le squadre |
 | **Missione** | Cronometro per tutti, supporto aereo, stato delle squadre e resoconto finale |
@@ -37,7 +38,7 @@ Basata su [Roger](https://github.com/Coloseal/Roger) di Coloseal. Progetto di fa
 | **Messaggi in coda** | Se il canale è occupato, la voce viene registrata e inviata appena si libera |
 | **Effetto walkie-talkie** | Oppure radio leggera o voce pulita: ognuno sceglie come sentire gli altri |
 | **Riascolto** | Cronologia dei messaggi e volume regolabile per ogni persona |
-| **Account** | Creati dai moderatori, in italiano e inglese |
+| **Account** | Creati dai moderatori, in italiano e inglese. L'elenco si salva in un file, senza password, e si può ripristinare |
 
 ## Ruoli: chi sente chi
 
