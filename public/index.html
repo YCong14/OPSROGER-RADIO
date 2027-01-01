@@ -759,7 +759,7 @@
 (() => {
   // Raise this on every change to this page. When the server has a newer page than the one running here (people often keep OPSROGER Radio
   // open for days, and a server update doesn't reload their page), the page reloads itself once, right after connecting.
-  const PAGE_VER = 'opsr-11';
+  const PAGE_VER = 'opsr-12';
   const SQUAD = { COMANDO: '#d4af5a', CAPISQUADRA: '#2dd4bf', 'CHIAMATA GENERALE': '#f3d27a', ROSSO: '#ef4444', ARANCIONE: '#ff7a1a', BLU: '#4f8ff7', VERDE: '#22c55e', GIALLO: '#facc15', ARIA: '#f4f3ef', 'SALA BRIEFING': '#a3a19a', INTERFONO: '#a78bfa' }; for (let i = 1; i <= 40; i++) SQUAD['INTERFONO ' + i] = SQUAD.INTERFONO;
   // I ruoli di gioco. Le regole vere sono sul server (lib/ruoli.js): qui arrivano gia' decise, canale per canale.
   const OPS = [['', 'No role'], ['host', 'HOST'], ['comando', 'Command'], ['capo', 'Squad leader'], ['jtac', 'JTAC'], ['pilota', 'Pilot'], ['membro', 'Member'], ['vhost', 'Deputy HOST'], ['vcom', 'Deputy Command'], ['vcapo', 'Deputy squad leader']], OP_LABEL = { ...Object.fromEntries(OPS), copilota: 'Copilot', mitragliere: 'Door gunner' }, EQUIP = ['copilota', 'mitragliere'], isInt = (n) => String(n).startsWith('INTERFONO '), NEEDS_SQUAD = ['capo', 'jtac', 'membro', 'vcapo'], SQUADS = ['ROSSO', 'ARANCIONE', 'BLU', 'VERDE', 'GIALLO'], ALLCALL = 'CHIAMATA GENERALE';
@@ -1640,8 +1640,8 @@
   const commands = () => ['host', 'comando'].includes(power());
   const mission = window.MISSIONE({ el, send: (m) => send(m), toast: (a, b) => toast(a, b), ask, $, SOUNDS, tone, deaf: () => selfDeaf, me: () => me, abortFile: () => abortFile });
   function tellSigs(first) {
-    const cs = mission.cas, P = power(), n = !me ? 0 : commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length + cs.filter((c) => c.st === 'req').length : ['pilota', ...EQUIP].includes(P) ? cs.filter((c) => c.st === 'auth' || c.mypil).length : P === 'jtac' ? cs.filter((c) => c.st === 'done').length : 0; $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
-    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first }, mapUrl);
+    const cs = mission.cas, md = mission.med, P = power(), n = (!me ? 0 : commands() ? md.filter((c) => c.st === 'pok').length : ['pilota', ...EQUIP].includes(P) ? md.filter((c) => c.st === 'req' || c.mypil).length : 0) + (!me ? 0 : commands() ? [...sigs.values()].filter((s) => s.st === 'wait').length + cs.filter((c) => c.st === 'req').length : ['pilota', ...EQUIP].includes(P) ? cs.filter((c) => c.st === 'auth' || c.mypil).length : P === 'jtac' ? cs.filter((c) => c.st === 'done').length : 0); $('mapN').textContent = n; $('mapN').classList.toggle('hidden', !n);
+    if (mapFrame) mapFrame.contentWindow.postMessage({ opsr: 'segnali', on: !!me, role: (me && power()) || '', cas: me ? cs : [], med: me ? md : [], exf: (me && mission.exf) || null, ask: !!me && mission.ask, opts: mission.opts, list: me ? [...sigs.values()] : [], skew: sigSkew, first: !!first }, mapUrl);
   }
   const SIG_ERR = { role: 'Your role cannot do that on the map.', gone: 'That symbol is no longer there.', many: 'Too many reports waiting. Wait for Command.', full: 'Too many symbols on the map. Remove some first.', bad: 'The map could not send that symbol.' };
   function onSig(m) {
@@ -1662,7 +1662,7 @@
   $('mapBtn').onclick = () => { const on = !document.body.classList.contains('hasmap'); if (on || basePage().p === 'home') showMap(on, true); if (basePage().p !== 'home') { showMap(true, true); go({ p: 'home' }); } };
   window.addEventListener('message', (e) => {
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== mapUrl || !e.data) return;
-    if (e.data.opsr === 'mis' && me) { const { act, id, sig, kind, dir, size, near, note, why, res } = e.data; if (/^cas_/.test(act)) send({ type: 'mis', act, id, sig, kind, dir, size, near, note, why, res }); return; }
+    if (e.data.opsr === 'mis' && me) { const { act, id, sig, kind, dir, size, near, note, why, res, map, x, y, lie, walk, sec, mark } = e.data; if (/^(cas|med|exf)_/.test(act)) send({ type: 'mis', act, id, sig, kind, dir, size, near, note, why, res, map, x, y, lie, walk, sec, mark }); return; }
     if (e.data.opsr === 'sig' && me) { const { act, id, map, x, y, sidc, std, n, sure, note, why } = e.data; return send({ type: 'sig', act, id, map, x, y, sidc, std, n, sure, note, why }); }
     if (e.data.opsr === 'ciao') { tellSigs(true); return tellMap(); }                 // la mappa si e' aperta: le dico qual e' il tasto
     if (e.data.opsr !== 'ptt' || !me) return;
